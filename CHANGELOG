@@ -1,3 +1,11 @@
+**version: 1.1.0**
+ * Restored SDL 1.2 support, so the source builds again on Linux
+ * Added 'build-windows.cmd' to build a 64-bit Windows version
+ * Added the fuel cheats --slow-fuel and --extra-fuel (see CHEATS.md)
+ * Added the 'fonts' directory, used when the system has no DejaVu fonts
+ * Fixed a crash at startup when a DejaVu font is missing
+ * Fixed a crash (division by zero) when a car appears on a narrow road
+
 **version: 1.0.0**
  * Acquired originally from the official site and holder by copyright
  * Starting project continuity in version 1.0.0
