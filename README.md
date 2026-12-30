@@ -55,6 +55,9 @@ On Debian/Ubuntu you can get all necessary packages by typing:
 
     # apt install gcc libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libsdl2-ttf-dev make ttf-dejavu
 
+The game first looks for the DejaVu fonts in `/usr/share/fonts/truetype/dejavu` and
+then in its own `fonts` directory, so it also works without the font package.
+
 Compilation:
 ------------
 

@@ -65,6 +65,9 @@ long GetTickCount();
 #endif
 void pause(unsigned int time);
 
+/* Opens a DejaVu font, stops the program with a message if there is none: */ 
+TTF_Font *open_font(const char *name,int size);
+
 
 void putpixel(SDL_Surface *surface, int x, int y, Uint32 pixel);
 void maximumpixel(SDL_Surface *surface, int x, int y, Uint32 pixel);

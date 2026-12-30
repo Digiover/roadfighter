@@ -86,7 +86,34 @@ void pause(unsigned int time)
 	unsigned int initt=GetTickCount();
 
 	while((GetTickCount()-initt)<time);
-} /* pause */ 
+} /* pause */
+
+
+TTF_Font *open_font(const char *name,int size)
+{
+	/* The system fonts first, then the ones that come with the game: */
+	const char *paths[2]={"/usr/share/fonts/truetype/dejavu/","fonts/"};
+	const char *names[2]={name,"DejaVuSerif.ttf"};
+	char tmp[256];
+	int i,j;
+
+	for(i=0;i<2;i++) {
+		for(j=0;j<2;j++) {
+			TTF_Font *font;
+			sprintf(tmp,"%s%s",paths[j],names[i]);
+			font=TTF_OpenFont(tmp,size);
+			if (font!=0) return font;
+		} /* for */
+	} /* for */
+
+	sprintf(tmp,"Could not open the font %.64s, and the 'fonts' directory is missing.",name);
+#ifdef _WIN32
+	MessageBoxA(0,tmp,"Road Fighter Remake",MB_OK|MB_ICONERROR);
+#else
+	fprintf(stderr,"%s\n",tmp);
+#endif
+	exit(1);
+} /* open_font */
 
 
 

@@ -101,7 +101,7 @@ void CGame::init_game(char *mapname)
 
 	init_quick_tables();
 
-	font=TTF_OpenFont("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf", 12);
+	font=open_font("DejaVuSerif-Italic.ttf", 12);
 
 	player1_car=IMG_Load("graphics/car1.bmp");
 	player2_car=IMG_Load("graphics/car2.bmp");
@@ -877,7 +877,7 @@ CObject *CGame::add_enemy_car(int type,long y)
 {
 	CObject *o=0;
 	int i,j;
-	int left=0,right=dx;
+	int left=0,right=dx,car_x;
 	bool coll,last_coll;
 
 	if (type==0) o=(CObject *)new CEnemyNormalCarObject(0,y,enemy_tiles[1],0,this);
@@ -911,12 +911,16 @@ CObject *CGame::add_enemy_car(int type,long y)
 		return 0;
 	} /* if */ 
 
+	/* A random place on the road, or the center if the road is too narrow for that: */ 
+	car_x=(left+right)/2;
+	if (type!=4 && (right-left)>16) car_x=int(left+8+(rand()%(right-left-16)));
+
 	if (type==0 ||
 		type==1 ||
 		type==2 ||
 		type==5) {
 		CEnemyCarObject *po=(CEnemyCarObject *)o;
-		po->x=int(left+8+(rand()%(right-left-16)));
+		po->x=car_x;
 		if (abs(po->x-left)<abs(po->x-right)) {
 			po->following_right_border=false;
 			po->distance_to_border=(po->x-left);
@@ -925,8 +929,7 @@ CObject *CGame::add_enemy_car(int type,long y)
 			po->distance_to_border=(right-po->x);
 		} /* if */ 
 	} /* if */ 
-	if (type==3) o->x=int(left+8+(rand()%(right-left-16)));
-	if (type==4) o->x=(left+right)/2;
+	if (type==3 || type==4) o->x=car_x;
 
 	objects.Insert(o);
 

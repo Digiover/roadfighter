@@ -79,10 +79,10 @@ CRoadFighter::CRoadFighter(void)
 
 	for(i=0;i<SDLK_LAST;i++) old_keyboard[i]=0;
 
-	font1=TTF_OpenFont("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf", 12);
-	font2big=TTF_OpenFont("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf", 21);
-	font2medium=TTF_OpenFont("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf", int(FONT_SIZE*0.7));
-	font2small=TTF_OpenFont("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf", int(FONT_SIZE*0.70));
+	font1=open_font("DejaVuSerif-Italic.ttf", 12);
+	font2big=open_font("DejaVuSerif-Bold.ttf", 21);
+	font2medium=open_font("DejaVuSerif-Bold.ttf", int(FONT_SIZE*0.7));
+	font2small=open_font("DejaVuSerif-Bold.ttf", int(FONT_SIZE*0.70));
 
 	disclaimer_sfc=IMG_Load("graphics/gnugame.jpg");
 	retroremakes_sfc=IMG_Load("graphics/retroremakes.bmp");
