@@ -22,6 +22,7 @@ OBJS = \
 	$(SRCDIR)/CObject.o			$(SRCDIR)/CPlayerCarObject.o		\
 	$(SRCDIR)/CRoadFighter.o		$(SRCDIR)/CSemaphoreObject.o		\
 	$(SRCDIR)/CTile.o								\
+	$(SRCDIR)/arguments.o							\
 	$(SRCDIR)/auxiliar.o			$(SRCDIR)/configuration.o		\
 	$(SRCDIR)/debug.o			$(SRCDIR)/filehandling.o		\
 	$(SRCDIR)/gameover_state.o		$(SRCDIR)/interlevel_state.o		\

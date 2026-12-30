@@ -41,6 +41,7 @@ extern int BOUNCE_HSPEED;
 extern int MAX_FUEL;
 extern int FUEL_RECHARGE;
 extern int FUEL_LOSS;
+extern int slow_fuel;
 
 extern int ENEMY_SPEED;
 
@@ -70,6 +71,7 @@ CPlayerCarObject::CPlayerCarObject(int nx,int ny,List<CTile> *l,int first_tile,i
 	x_precision=0;
 
 	fuel=int(MAX_FUEL*0.95);
+	fuel_timmer=0;
 	score=sc;
 
 	left_key=lk;
@@ -449,7 +451,11 @@ bool CPlayerCarObject::cycle(unsigned char *keyboard,unsigned char *old_keyboard
 
 		/* Lose fuel: */ 
 		if (fuel>0 && !goal_reached) {
-			fuel--;
+			fuel_timmer++;
+			if (fuel_timmer>=slow_fuel) {
+				fuel--;
+				fuel_timmer=0;
+			} /* if */ 
 			if (fuel>=MAX_FUEL) fuel=MAX_FUEL;
 			if (fuel<0) fuel=0;
 		} /* if */ 

@@ -153,6 +153,7 @@ protected:
 	int score;
 	int bonus,next_bonus,bonus_timmer;
 	int fuel;
+	int fuel_timmer;	/* Counts cycles for the --slow-fuel cheat */ 
 	int left_key,right_key,fire_key;
 
 	bool goal_reached;

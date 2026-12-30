@@ -152,6 +152,7 @@ private:
 	int start_delay2;	/* Delay that the music has to wait before starting (due to semaphores) */ 
 						/* It is also used for the START logo	*/ 
 	int fastcar_counter;
+	int extra_fuel_pending;	/* Fuel charges still to add for the --extra-fuel cheat */ 
 
 };
 

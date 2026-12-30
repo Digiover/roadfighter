@@ -39,6 +39,7 @@
 #include "CGame.h"
 #include "CRoadFighter.h"
 #include "auxiliar.h"
+#include "arguments.h"
 
 #include "debug.h"
 
@@ -65,8 +66,6 @@ CRoadFighter *game=0;
 int screen_flags= /* SDL_GLSDL | SDL_DOUBLEBUF | */ 
 				  /* SDL_HWSURFACE | SDL_DOUBLEBUF | */ 
 				  0;
-
-int start_level=1;
 
 
 /*						AUXILIAR FUNCTION DEFINITION:							*/ 
@@ -137,27 +136,14 @@ void finalizeSDL()
 int PASCAL WinMain( HINSTANCE hInstance, HINSTANCE hPrevInstance,
                     LPSTR lpCmdLine, int nCmdShow)
 {
-	{
-		int tmp;
-		if (1==sscanf(lpCmdLine,"%i",&tmp)) {
-			start_level=tmp;
-			if (start_level<1 || start_level>6) start_level=1;
-		} /* if */ 
-	}
+	parse_arguments(__argc,__argv);
 
 #else
 int main(int argc, char** argv)
 {
 	setupTickCount();
 
-	{
-		int tmp;
-		if (argc==2 &&
-			1==sscanf(argv[1],"%i",&tmp)) {
-			start_level=tmp;
-			if (start_level<1 || start_level>6) start_level=1;
-		} /* if */ 
-	}
+	parse_arguments(argc,argv);
 #endif
 
 	int time,act_time;

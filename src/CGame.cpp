@@ -53,6 +53,8 @@ int MAX_FUEL=2048;
 int FUEL_RECHARGE=384;
 int FUEL_LOSS=256;
 
+extern int extra_fuel;
+
 // Enemy: 
 int ENEMY_SPEED=(13<<8);
 int ENEMY_HSPEED=416;
@@ -239,6 +241,7 @@ void CGame::init_game(char *mapname)
 	S_truck=Sound_create_sound("sound/truck");
 
 	fastcar_counter=0;
+	extra_fuel_pending=0;
 	esc_pressed=false;
 	backspace_pressed=false;
 	paused=false;
@@ -569,7 +572,13 @@ bool CGame::cycle(unsigned char *keyboard,unsigned char *old_keyboard)
 					if (pattern[*ip2]==1) add_enemy_car(1,new_car_y);
 					if (pattern[*ip2]==2) add_enemy_car(2,new_car_y);
 					if (pattern[*ip2]==3) add_enemy_car(3,new_car_y);
-					if (pattern[*ip2]==4) add_enemy_car(4,new_car_y);
+					if (pattern[*ip2]==4) {
+						add_enemy_car(4,new_car_y);
+						extra_fuel_pending=extra_fuel-1;
+					} else if (extra_fuel_pending>0 && pattern[*ip2]!=3) {
+						/* Cheat: a fuel charge right behind the new car (not behind a truck, it is longer): */ 
+						if (add_enemy_car(4,new_car_y+40)!=0) extra_fuel_pending--;
+					} /* if */ 
 
 					if (obstacle_chance[game_mode][current_level-1]!=-1 &&
 						(rand()%obstacle_chance[game_mode][current_level-1])==0) {

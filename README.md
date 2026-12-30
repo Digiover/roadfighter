@@ -78,6 +78,17 @@ to `..\sdl`, each in a folder with the name of its zip file, and run `build-wind
  * SDL_mixer-devel-1.2.12-VC.zip
  * SDL_ttf-devel-2.0.11-VC.zip
 
+Command-line options:
+---------------------
+
+    $ ./roadfighter [level] [--slow-fuel[=N]] [--extra-fuel[=N]]
+
+ * `level`: start at this level (1 to 6)
+ * `--slow-fuel[=N]`: cheat, fuel drains N times slower (1 to 10, default 2)
+ * `--extra-fuel[=N]`: cheat, N times as many fuel charges on the road (1 to 4, default 2)
+
+See [CHEATS.md](CHEATS.md) for what the cheats do exactly.
+
 License
 =======
 
