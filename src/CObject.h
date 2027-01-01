@@ -147,8 +147,6 @@ protected:
 	int old_angle;
 
 	int enginesound_channel,skidsound_channel;
-	Mix_Chunk S_carengine_working;
-	Mix_Chunk S_carskid_working;
 
 	int score;
 	int bonus,next_bonus,bonus_timmer;

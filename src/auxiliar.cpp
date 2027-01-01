@@ -29,9 +29,9 @@
 #include <stdlib.h>
 #include "ctype.h"
 #include "math.h"
-#include "SDL.h"
-#include "SDL_image.h"
-#include "SDL_ttf.h"
+#include <SDL3/SDL.h>
+#include <SDL3_image/SDL_image.h>
+#include <SDL3_ttf/SDL_ttf.h>
 
 #include "auxiliar.h"
 #include "List.h"
@@ -120,7 +120,7 @@ TTF_Font *open_font(const char *name,int size)
 /* Copies a surface to the pixel format of the screen: */ 
 SDL_Surface *display_format(SDL_Surface *sfc)
 {
-	SDL_Surface *res=SDL_ConvertSurfaceFormat(sfc,SDL_PIXELFORMAT_RGB888,0);
+	SDL_Surface *res=SDL_ConvertSurface(sfc,SDL_PIXELFORMAT_XRGB8888);
 
 	SDL_SetSurfaceBlendMode(res,SDL_BLENDMODE_NONE);
 	return res;
@@ -130,7 +130,7 @@ SDL_Surface *display_format(SDL_Surface *sfc)
 /* The same, with an alpha channel: */ 
 SDL_Surface *display_format_alpha(SDL_Surface *sfc)
 {
-	SDL_Surface *res=SDL_ConvertSurfaceFormat(sfc,SDL_PIXELFORMAT_ARGB8888,0);
+	SDL_Surface *res=SDL_ConvertSurface(sfc,SDL_PIXELFORMAT_ARGB8888);
 
 	SDL_SetSurfaceBlendMode(res,SDL_BLENDMODE_BLEND);
 	return res;
@@ -166,13 +166,13 @@ SDL_Surface *load_maskedimage(char *imagefile,char *maskfile,char *path)
 				SDL_LockSurface(res);
 				v=getpixel(res,x,y);
 				SDL_UnlockSurface(res);
-				SDL_GetRGBA(v,res->format,&r,&g,&b,&a);
+				get_rgba(res,v,&r,&g,&b,&a);
 				SDL_LockSurface(mask);
 				v=getpixel(mask,x,y);
 				SDL_UnlockSurface(mask);
 				if (v!=0) a=255;
 					 else a=0;
-				v=SDL_MapRGBA(res->format,r,g,b,a);
+				v=SDL_MapSurfaceRGBA(res,r,g,b,a);
 				SDL_LockSurface(res);
 				putpixel(res,x,y,v);
 				SDL_UnlockSurface(res);
@@ -180,8 +180,8 @@ SDL_Surface *load_maskedimage(char *imagefile,char *maskfile,char *path)
 		} /* for */ 
 	}
 
-	SDL_FreeSurface(tmp);
-	SDL_FreeSurface(mask);
+	SDL_DestroySurface(tmp);
+	SDL_DestroySurface(mask);
 
 	return res;
 } /* load_maskedimage */ 
@@ -190,9 +190,9 @@ SDL_Surface *load_maskedimage(char *imagefile,char *maskfile,char *path)
 void putpixel(SDL_Surface *surface, int x, int y, Uint32 pixel)
 {
 	SDL_Rect clip;
-    int bpp = surface->format->BytesPerPixel;
+    int bpp = SDL_BYTESPERPIXEL(surface->format);
 
-	SDL_GetClipRect(surface,&clip);
+	SDL_GetSurfaceClipRect(surface,&clip);
 
 	if (x<clip.x || x>=clip.x+clip.w ||
 		y<clip.y || y>=clip.y+clip.h) return;
@@ -234,11 +234,11 @@ void putpixel(SDL_Surface *surface, int x, int y, Uint32 pixel)
 void maximumpixel(SDL_Surface *surface, int x, int y, Uint32 pixel)
 {
 	SDL_Rect clip;
-    int bpp = surface->format->BytesPerPixel;
+    int bpp = SDL_BYTESPERPIXEL(surface->format);
 	Uint32 r,g,b,r2,g2,b2;
 	Uint8 *p;
 
-	SDL_GetClipRect(surface,&clip);
+	SDL_GetSurfaceClipRect(surface,&clip);
 
 	if (x<clip.x || x>=clip.x+clip.w ||
 		y<clip.y || y>=clip.y+clip.h) return;
@@ -258,13 +258,13 @@ void maximumpixel(SDL_Surface *surface, int x, int y, Uint32 pixel)
 	g=p[GOFFSET];
 	b=p[BOFFSET];
 	
-	*(Uint32 *)p = SDL_MapRGB(surface->format,max(r,r2),max(g,g2),max(b,b2));
+	*(Uint32 *)p = SDL_MapSurfaceRGB(surface,max(r,r2),max(g,g2),max(b,b2));
 }
 
 
 Uint32 getpixel(SDL_Surface *surface, int x, int y)
 {
-    int bpp = surface->format->BytesPerPixel;
+    int bpp = SDL_BYTESPERPIXEL(surface->format);
 
 	if (x<0 || x>=surface->w ||
 		y<0 || y>=surface->h) return 0;
@@ -293,6 +293,13 @@ Uint32 getpixel(SDL_Surface *surface, int x, int y)
 }
 
 
+/* The color of a pixel value of this surface: */ 
+void get_rgba(SDL_Surface *surface, Uint32 pixel, Uint8 *r, Uint8 *g, Uint8 *b, Uint8 *a)
+{
+	SDL_GetRGBA(pixel,SDL_GetPixelFormatDetails(surface->format),SDL_GetSurfacePalette(surface),r,g,b,a);
+} /* get_rgba */ 
+
+
 void surface_fader(SDL_Surface *surface,float r_factor,float g_factor,float b_factor,SDL_Rect *r)
 {
 	SDL_Rect r2;
@@ -308,7 +315,7 @@ void surface_fader(SDL_Surface *surface,float r_factor,float g_factor,float b_fa
 		r=&r2;
 	} /* if */ 
 
-	if (surface->format->BytesPerPixel!=4 ||
+	if (SDL_BYTESPERPIXEL(surface->format)!=4 ||
 		(r_factor==1.0 &&
 		 g_factor==1.0 &&
 		 b_factor==1.0)) return;
@@ -346,7 +353,7 @@ void surface_shader(SDL_Surface *surface,float factor,int red,int green,int blue
 	if (ifactor>=256) ifactor=256;
 	inv_ifactor=256-ifactor;
 
-	if (surface->format->BytesPerPixel!=4) return;
+	if (SDL_BYTESPERPIXEL(surface->format)!=4) return;
 
 	SDL_LockSurface(surface);
 	pixels = (Uint8 *)(surface->pixels);
@@ -377,7 +384,7 @@ void surface_bicolor(SDL_Surface *surface,float factor,int r1,int g1,int b1,int 
 	if (ifactor>=256) ifactor=256;
 	inv_ifactor=256-ifactor;
 
-	if (surface->format->BytesPerPixel!=4) return;
+	if (SDL_BYTESPERPIXEL(surface->format)!=4) return;
 
 	SDL_LockSurface(surface);
 	pixels = (Uint8 *)(surface->pixels);
@@ -488,10 +495,10 @@ void surface_automatic_alpha(SDL_Surface *sfc)
 			SDL_LockSurface(sfc);
             color=getpixel(sfc,i,j);
 			SDL_UnlockSurface(sfc);
-			SDL_GetRGBA(color,sfc->format,&r,&g,&b,&a);
+			get_rgba(sfc,color,&r,&g,&b,&a);
 			if (r!=0 || g!=0 || b!=0) a=255;
                                              else a=0;
-			color=SDL_MapRGBA(sfc->format,r,g,b,a);
+			color=SDL_MapSurfaceRGBA(sfc,r,g,b,a);
 
 			SDL_LockSurface(sfc);
 			putpixel(sfc,i,j,color);
@@ -512,10 +519,10 @@ void surface_bw(SDL_Surface *sfc,int threshold)
 			SDL_LockSurface(sfc);
             color=getpixel(sfc,i,j);
 			SDL_UnlockSurface(sfc);
-			SDL_GetRGBA(color,sfc->format,&r,&g,&b,&a);
+			get_rgba(sfc,color,&r,&g,&b,&a);
 			if (r>=threshold || g>=threshold || b>=threshold) a=255;
 														 else a=0;
-			color=SDL_MapRGBA(sfc->format,a,a,a,a);
+			color=SDL_MapSurfaceRGBA(sfc,a,a,a,a);
 
 			SDL_LockSurface(sfc);
 			putpixel(sfc,i,j,color);
@@ -537,13 +544,13 @@ void surface_mask_from_bitmap(SDL_Surface *sfc,SDL_Surface *mask,int x,int y)
 			SDL_LockSurface(mask);
 			color=getpixel(mask,x+i,y+j);
 			SDL_UnlockSurface(mask);
-			SDL_GetRGBA(color,sfc->format,&r,&g,&b,&a);
+			get_rgba(sfc,color,&r,&g,&b,&a);
                         mean=(r+g+b)/3;
 			SDL_LockSurface(sfc);
 			color=getpixel(sfc,i,j);
 			SDL_UnlockSurface(sfc);
-			SDL_GetRGBA(color,sfc->format,&r,&g,&b,&a);
-			color=SDL_MapRGBA(sfc->format,r,g,b,mean);
+			get_rgba(sfc,color,&r,&g,&b,&a);
+			color=SDL_MapSurfaceRGBA(sfc,r,g,b,mean);
 			SDL_LockSurface(sfc);
 			putpixel(sfc,i,j,color);
 			SDL_UnlockSurface(sfc);
@@ -566,7 +573,7 @@ SDL_Surface *multiline_text_surface(char *text,int line_dist,TTF_Font *font,SDL_
 		text_tmp[j]=text[i];
 		if (text[i]=='\n') {
 			text_tmp[j]=0;
-			tmp=TTF_RenderText_Blended(font,text_tmp,c);
+			tmp=TTF_RenderText_Blended(font,text_tmp,0,c);
 			if (tmp->w>sizex) sizex=tmp->w;
 
 			if (sizey!=0) sizey+=line_dist;
@@ -580,7 +587,7 @@ SDL_Surface *multiline_text_surface(char *text,int line_dist,TTF_Font *font,SDL_
 		i++;
 	} /* while */ 
 
-	tmp=SDL_CreateRGBSurface(0,sizex,sizey,32,0,0,0,0);
+	tmp=SDL_CreateSurface(sizex,sizey,SDL_PIXELFORMAT_XRGB8888);
 
 	y=0;
 	while(!sfc_l.EmptyP()) {
@@ -595,7 +602,7 @@ SDL_Surface *multiline_text_surface(char *text,int line_dist,TTF_Font *font,SDL_
 		SDL_BlitSurface(tmp2,0,tmp,&r);
 		y+=tmp2->h;
 		y+=line_dist;
-		SDL_FreeSurface(tmp2);
+		SDL_DestroySurface(tmp2);
 	} /* while */ 
 
 	return tmp;
@@ -616,8 +623,8 @@ SDL_Surface *multiline_text_surface2(char *text,int line_dist,TTF_Font *font,SDL
 		text_tmp[j]=text[i];
 		if (text[i]=='\n') {
 			text_tmp[j]=0;
-			if (current_line==line) tmp=TTF_RenderText_Blended(font,text_tmp,c2);
-							   else tmp=TTF_RenderText_Blended(font,text_tmp,c1);
+			if (current_line==line) tmp=TTF_RenderText_Blended(font,text_tmp,0,c2);
+							   else tmp=TTF_RenderText_Blended(font,text_tmp,0,c1);
 			if (tmp->w>sizex) sizex=tmp->w;
 
 			if (sizey!=0) sizey+=line_dist;
@@ -632,7 +639,7 @@ SDL_Surface *multiline_text_surface2(char *text,int line_dist,TTF_Font *font,SDL
 		i++;
 	} /* while */ 
 
-	tmp=SDL_CreateRGBSurface(0,sizex,sizey,32,0,0,0,0);
+	tmp=SDL_CreateSurface(sizex,sizey,SDL_PIXELFORMAT_XRGB8888);
 
 	y=0;
 	current_line=0;
@@ -665,7 +672,7 @@ SDL_Surface *multiline_text_surface2(char *text,int line_dist,TTF_Font *font,SDL
 						if (v!=0) {			
 							v2=table[v];
 							v3=table[v2];
-							c=SDL_MapRGB(tmp->format,v2,v3,v3);
+							c=SDL_MapSurfaceRGB(tmp,v2,v3,v3);
 							
 							maximumpixel(tmp,i+1,j,c);
 							maximumpixel(tmp,i-1,j,c);
@@ -679,7 +686,7 @@ SDL_Surface *multiline_text_surface2(char *text,int line_dist,TTF_Font *font,SDL
 
 		y+=tmp2->h;
 		y+=line_dist;
-		SDL_FreeSurface(tmp2);
+		SDL_DestroySurface(tmp2);
 		current_line++;
 	} /* while */ 
 

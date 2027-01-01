@@ -21,9 +21,8 @@
 #include "math.h"
 #include "stdlib.h"
 
-#include "SDL.h"
-#include "SDL_ttf.h"
-#include "SDL_mixer.h"
+#include <SDL3/SDL.h>
+#include <SDL3_ttf/SDL_ttf.h>
 
 #include "sound.h"
 
@@ -91,20 +90,7 @@ CPlayerCarObject::CPlayerCarObject(int nx,int ny,List<CTile> *l,int first_tile,i
 	sound_timmer=0;
 
 	enginesound_channel=-1;
-	if (game->S_carengine != 0) {
-		S_carengine_working.allocated=1;
-		S_carengine_working.abuf=new Uint8[game->S_carengine->alen];
-		S_carengine_working.alen=game->S_carengine->alen;
-		S_carengine_working.volume=MIX_MAX_VOLUME;
-	}
-
 	skidsound_channel=-1;
-	if (game->S_carengine != 0) {
-		S_carskid_working.allocated=1;
-		S_carskid_working.abuf=new Uint8[game->S_carskid->alen];
-		S_carskid_working.alen=game->S_carskid->alen;
-		S_carskid_working.volume=MIX_MAX_VOLUME;
-	}
 
 	goal_reached=false;
 } /* CPlayerCarObject::CPlayerCarObject */ 
@@ -349,9 +335,7 @@ bool CPlayerCarObject::cycle(unsigned char *keyboard,unsigned char *old_keyboard
 		if (fuel>0 && game->S_carengine!=0) {
 			if ((sound_timmer&0x07)==0) {
 
-				float f;
-				unsigned int i,j,k;
-				Sint16 *ip,*ip2;
+				float f,left=1.0F,right=1.0F;
 /*
 				// 2 octave range: 0.25 - 1.0
 				f=(3.0F*(float(-y_speed)/MAX_SPEED)+1.0F)/4.0F;
@@ -371,62 +355,20 @@ bool CPlayerCarObject::cycle(unsigned char *keyboard,unsigned char *old_keyboard
 				if (f<0.8408964F) f=0.8408964F;
 				if (f>1.2599210F) f=1.2599210F;
 
-
-				ip=(Sint16 *)S_carengine_working.abuf;
-				ip2=(Sint16 *)game->S_carengine->abuf;
-				for(i=0,j=0;i<game->S_carengine->alen && 
-							((unsigned int)(j*f))*4<game->S_carengine->alen;i+=4,j++) {
-					k=(unsigned int)(j*f);
-					if (game->focusing_objects.Length()==1) {
-						ip[j*2]=ip2[k*2];		/* L */ 
-						ip[j*2+1]=ip2[k*2+1];	/* R */ 
-					} else {
-						if (game->focusing_objects[0]==this) {
-							ip[j*2]=0;							/* L */ 
-							ip[j*2+1]=(ip2[k*2+1]+ip2[k*2])>>1;	/* R */ 
-						} else {
-							ip[j*2]=(ip2[k*2+1]+ip2[k*2])>>1;		/* L */ 
-							ip[j*2+1]=0;							/* R */ 
-						} /* if */ 
-					} /* if */ 
+				/* With 2 players, each car is heard on its own side: */ 
+				if (game->focusing_objects.Length()!=1) {
+					if (game->focusing_objects[0]==this) left=0.0F;
+													else right=0.0F;
 				} /* if */ 
 
-				if (enginesound_channel==-1) {
-					enginesound_channel=Mix_PlayChannel(-1,&S_carengine_working,0);
-				} else {
-					Mix_HaltChannel(enginesound_channel);
-					Mix_PlayChannel(enginesound_channel,&S_carengine_working,0);
-				} /* if */ 
+				enginesound_channel=Sound_play_pitched(game->S_carengine,enginesound_channel,f,left,right);
 
 				if (state==5 || state==6) {
-					float f;
-					unsigned int i,j,k;
-					Sint16 *ip,*ip2;
-
-					if (state_timmer<16) {
-						f=1.0;
-					} else {
-						f=1.5;
-					} /* if */ 
-
-					ip=(Sint16 *)S_carskid_working.abuf;
-					ip2=(Sint16 *)game->S_carskid->abuf;
-					for(i=0,j=0;i<game->S_carskid->alen && 
-								((unsigned int)(j*f))*4<game->S_carskid->alen;i+=4,j++) {
-						k=(unsigned int)(j*f);
-						ip[j*2]=ip2[k*2];		/* L */ 
-						ip[j*2+1]=ip2[k*2+1];	/* R */ 
-					} /* if */ 
-
-					if (skidsound_channel==-1) {
-						skidsound_channel=Mix_PlayChannel(-1,&S_carskid_working,0);
-					} else {
-						Mix_HaltChannel(skidsound_channel);
-						Mix_PlayChannel(skidsound_channel,&S_carskid_working,0);
-					} /* if */ 
+					skidsound_channel=Sound_play_pitched(game->S_carskid,skidsound_channel,
+														 (state_timmer<16 ? 1.0F : 1.5F),1.0F,1.0F);
 				} else {
 					if (skidsound_channel!=-1) {
-						Mix_HaltChannel(skidsound_channel);
+						Sound_stop(skidsound_channel);
 						skidsound_channel=-1;
 					} /* if */ 
 				} /* if */ 
@@ -434,11 +376,11 @@ bool CPlayerCarObject::cycle(unsigned char *keyboard,unsigned char *old_keyboard
 		} /* if */ 
 	} else {
 		if (enginesound_channel!=-1) {
-			Mix_HaltChannel(enginesound_channel);
+			Sound_stop(enginesound_channel);
 			enginesound_channel=-1;
 		} /* if */ 
 		if (skidsound_channel!=-1) {
-			Mix_HaltChannel(skidsound_channel);
+			Sound_stop(skidsound_channel);
 			skidsound_channel=-1;
 		} /* if */ 
 	} /* if */ 

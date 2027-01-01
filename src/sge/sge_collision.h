@@ -16,14 +16,14 @@
  *********************************************************************/
 
 /*
-*	Reduced for Road Fighter Remake and ported to SDL2: only the parts that
+*	Reduced for Road Fighter Remake and ported to SDL3: only the parts that
 *	the game uses are left.
 */
 
 #ifndef sge_collision_H
 #define sge_collision_H
 
-#include "SDL.h"
+#include <SDL3/SDL.h>
 
 /* The collision struct */
 typedef struct

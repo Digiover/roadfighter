@@ -20,10 +20,9 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include "SDL.h"
-#include "SDL_mixer.h"
-#include "SDL_image.h"
-#include "SDL_ttf.h"
+#include <SDL3/SDL.h>
+#include <SDL3_image/SDL_image.h>
+#include <SDL3_ttf/SDL_ttf.h>
 
 #include "sound.h"
 
@@ -77,7 +76,7 @@ CRoadFighter::CRoadFighter(void)
 	scoreboard_x=-1;
 	desired_scoreboard_x=SCREEN_X;
 
-	for(i=0;i<SDL_NUM_SCANCODES;i++) old_keyboard[i]=0;
+	for(i=0;i<SDL_SCANCODE_COUNT;i++) old_keyboard[i]=0;
 
 	font1=open_font("DejaVuSerif-Italic.ttf", 12);
 	font2big=open_font("DejaVuSerif-Bold.ttf", 21);
@@ -104,16 +103,16 @@ CRoadFighter::CRoadFighter(void)
 		char *text=	   "        "
 				   "Game created for the RETROREMAKES REMAKE COMPETITION"
 				   "        "
-				   "PROGRAMMING: Santi Ontañón (Brain)    "
+				   "PROGRAMMING: Santi Onta\xC3\xB1\xC3\xB3n (Brain)    "
 				   "GRAPHICS: Miikka Poikela (McBain)     "
 				   "MUSIC/SFX: Jorrith Schaap (Jorito)    "
-				   "BETA TESTING: Jason Eames (JEames), Miikka Poikela (McBain), Jorrith Schaap (Jorito), Santi Ontañón (Brain)"
+				   "BETA TESTING: Jason Eames (JEames), Miikka Poikela (McBain), Jorrith Schaap (Jorito), Santi Onta\xC3\xB1\xC3\xB3n (Brain)"
 				   "        ";
 		c.r=c.g=c.b=128;
 		c.a=SDL_ALPHA_OPAQUE;
 
-		credits_sfc=TTF_RenderText_Blended(font1,text,c);
-		credits2_sfc=TTF_RenderText_Blended(font1,text,c);
+		credits_sfc=TTF_RenderText_Blended(font1,text,0,c);
+		credits2_sfc=TTF_RenderText_Blended(font1,text,0,c);
 	}
 
 	levelintro_sfc=0;
@@ -124,15 +123,15 @@ CRoadFighter::CRoadFighter(void)
 		SDL_Surface *sfc;
 
 		sfc = display_format(konami1_sfc);
-		SDL_FreeSurface(konami1_sfc);
+		SDL_DestroySurface(konami1_sfc);
 		konami1_sfc=sfc;
 
 		sfc = display_format(konami2_sfc);
-		SDL_FreeSurface(konami2_sfc);
+		SDL_DestroySurface(konami2_sfc);
 		konami2_sfc=sfc;
 
 		sfc = display_format(tittle_sfc);
-		SDL_FreeSurface(tittle_sfc);
+		SDL_DestroySurface(tittle_sfc);
 		tittle_sfc=sfc;
 
 		/* ... */ 
@@ -154,22 +153,22 @@ CRoadFighter::~CRoadFighter(void)
 {
 	output_debug_message("CRoadFighter: in destructor...\n");
 
-	SDL_FreeSurface(retroremakes_sfc);
-	SDL_FreeSurface(disclaimer_sfc);
-	SDL_FreeSurface(konami1_sfc);
-	SDL_FreeSurface(konami2_sfc);
-	SDL_FreeSurface(tittle_sfc);
-	SDL_FreeSurface(arrow_sfc);
-	SDL_FreeSurface(scoreboard_sfc);
-	SDL_FreeSurface(scoreboard2_sfc);
-	SDL_FreeSurface(scoreboardleft_sfc);
-	SDL_FreeSurface(gamemap_sfc);
-	SDL_FreeSurface(minicar1_sfc);
-	SDL_FreeSurface(minicar2_sfc);
-	SDL_FreeSurface(gameover_sfc);
-	SDL_FreeSurface(credits_sfc);
-	SDL_FreeSurface(credits2_sfc);
-	if (levelintro_sfc!=0) SDL_FreeSurface(levelintro_sfc);
+	SDL_DestroySurface(retroremakes_sfc);
+	SDL_DestroySurface(disclaimer_sfc);
+	SDL_DestroySurface(konami1_sfc);
+	SDL_DestroySurface(konami2_sfc);
+	SDL_DestroySurface(tittle_sfc);
+	SDL_DestroySurface(arrow_sfc);
+	SDL_DestroySurface(scoreboard_sfc);
+	SDL_DestroySurface(scoreboard2_sfc);
+	SDL_DestroySurface(scoreboardleft_sfc);
+	SDL_DestroySurface(gamemap_sfc);
+	SDL_DestroySurface(minicar1_sfc);
+	SDL_DestroySurface(minicar2_sfc);
+	SDL_DestroySurface(gameover_sfc);
+	SDL_DestroySurface(credits_sfc);
+	SDL_DestroySurface(credits2_sfc);
+	if (levelintro_sfc!=0) SDL_DestroySurface(levelintro_sfc);
 
 	delete minicar1_tile;
 	delete minicar2_tile;
@@ -224,7 +223,7 @@ bool CRoadFighter::cycle(void)
 	if (state!=old_state) state_timmer=0;
 				 	 else state_timmer++;
 
-	for(i=0;i<SDL_NUM_SCANCODES;i++) old_keyboard[i]=keyboard[i];
+	for(i=0;i<SDL_SCANCODE_COUNT;i++) old_keyboard[i]=keyboard[i];
 	
 	return retval;
 } /* CRoadFighter::cycle */ 
@@ -299,7 +298,7 @@ void CRoadFighter::scoreboard_draw(int x,int y,SDL_Surface *screen)
 				r.y=i;
 				r.w=tmp2;
 				r.h=1;
-				SDL_FillRect(screen,&r,SDL_MapRGB(screen->format,255,255,255));
+				SDL_FillSurfaceRect(screen,&r,SDL_MapSurfaceRGB(screen,255,255,255));
 			} /* for */ 
 			j--;
 		} /* while */ 
@@ -323,7 +322,7 @@ void CRoadFighter::scoreboard_draw(int x,int y,SDL_Surface *screen)
 				r.y=i;
 				r.w=tmp2;
 				r.h=1;
-				SDL_FillRect(screen,&r,SDL_MapRGB(screen->format,255,255,255));
+				SDL_FillSurfaceRect(screen,&r,SDL_MapSurfaceRGB(screen,255,255,255));
 			} /* for */ 
 			j--;
 		} /* while */ 
@@ -379,13 +378,13 @@ void CRoadFighter::scoreboard_draw(int x,int y,SDL_Surface *screen)
 		c.r=c.b=0;
 		c.g=255;
 		c.a=SDL_ALPHA_OPAQUE;
-		sfc=TTF_RenderText_Blended(font1,tmp,c);
+		sfc=TTF_RenderText_Blended(font1,tmp,0,c);
 		r.x=x+106-sfc->w;
 		r.y=25;
 		r.w=sfc->w;
 		r.h=sfc->h;
 		SDL_BlitSurface(sfc,0,screen,&r);
-		SDL_FreeSurface(sfc);
+		SDL_DestroySurface(sfc);
 
 		/* Scores: */ 
 		game->get_scores(&l);
@@ -401,13 +400,13 @@ void CRoadFighter::scoreboard_draw(int x,int y,SDL_Surface *screen)
 					c.r=255;
 					c.g=255;
 				} /* if */ 
-				sfc=TTF_RenderText_Blended(font1,tmp,c);
+				sfc=TTF_RenderText_Blended(font1,tmp,0,c);
 				r.x=x+score_x-sfc->w;
 				r.y=68;
 				r.w=sfc->w;
 				r.h=sfc->h;
 				SDL_BlitSurface(sfc,0,screen,&r);
-				SDL_FreeSurface(sfc);
+				SDL_DestroySurface(sfc);
 			} /* if */ 
 			j++;
 		} /* while */ 

@@ -21,10 +21,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "SDL.h"
-#include "SDL_mixer.h"
-#include "SDL_image.h"
-#include "SDL_ttf.h"
+#include <SDL3/SDL.h>
+#include <SDL3_image/SDL_image.h>
+#include <SDL3_ttf/SDL_ttf.h>
 
 #include "sound.h"
 
@@ -52,7 +51,7 @@ void CRoadFighter::load_configuration(void)
 		strcmp(header,CONFIGURATION_HEADER)==0);
 	for(i=0;ok && i<6;i++) {
 		ok=(1==fscanf(fp,"%i",&keys[i]) &&
-			keys[i]>0 && keys[i]<SDL_NUM_SCANCODES);
+			keys[i]>0 && keys[i]<SDL_SCANCODE_COUNT);
 	} /* for */ 
 	if (ok) ok=(1==fscanf(fp,"%i",&extras));
 	if (fp!=0) fclose(fp);

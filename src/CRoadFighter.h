@@ -21,6 +21,8 @@
 #ifndef __CROADFIGHTER_CLASS
 #define __CROADFIGHTER_CLASS
 
+#include "sound.h"
+
 #define QUIT_STATE			-1
 #define KONAMI_STATE		0
 #define MENU_STATE			1
@@ -131,7 +133,7 @@ private:
 
 	bool playing_reachedend;
 
-	unsigned char *keyboard,old_keyboard[SDL_NUM_SCANCODES];
+	unsigned char *keyboard,old_keyboard[SDL_SCANCODE_COUNT];
 
 	TTF_Font *font1;
 	TTF_Font *font2big,*font2medium,*font2small;

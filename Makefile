@@ -28,7 +28,7 @@ OBJS = \
 	$(SRCDIR)/sound.o								\
 	$(SRCDIR)/main.o
 
-SDLPKGS = sdl2 SDL2_image SDL2_mixer SDL2_ttf
+SDLPKGS = sdl3 sdl3-image sdl3-mixer sdl3-ttf
 
 CXX = g++
 CXXFLAGS += -std=gnu++14 -g3 -O3 -fPIE -D_FORTIFY_SOURCE=2 `pkg-config --cflags $(SDLPKGS)`

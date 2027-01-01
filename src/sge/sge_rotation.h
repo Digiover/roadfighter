@@ -16,14 +16,14 @@
  *********************************************************************/
 
 /*
-*	Reduced for Road Fighter Remake and ported to SDL2: only the parts that
+*	Reduced for Road Fighter Remake and ported to SDL3: only the parts that
 *	the game uses are left.
 */
 
 #ifndef sge_rotation_H
 #define sge_rotation_H
 
-#include "SDL.h"
+#include <SDL3/SDL.h>
 
 /* Rotates and scales src around (px,py) and puts it at (qx,qy) in dst.
    Both surfaces must be 32 bit. The pixels are copied, not blended. */

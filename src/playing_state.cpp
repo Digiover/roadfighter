@@ -20,9 +20,8 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include "SDL.h"
-#include "SDL_ttf.h"
-#include "SDL_mixer.h"
+#include <SDL3/SDL.h>
+#include <SDL3_ttf/SDL_ttf.h>
 
 #include "time.h"
 
@@ -63,7 +62,7 @@ int CRoadFighter::playing_cycle(void)
 
 	if (record_replay) {
 		int i;
-		for(i=0;i<SDL_NUM_SCANCODES;i++) {
+		for(i=0;i<SDL_SCANCODE_COUNT;i++) {
 			if (keyboard[i] && !old_keyboard[i]) fprintf(replay_fp,"1 %i\n",i);
 			if (!keyboard[i] && old_keyboard[i]) fprintf(replay_fp,"0 %i\n",i);
 		} /* for */ 
@@ -83,7 +82,7 @@ int CRoadFighter::playing_cycle(void)
 						replay_fp=0;
 						return GAMEOVER_STATE;
 					} /* if */ 
-					if (v2>=0 && v2<SDL_NUM_SCANCODES) {
+					if (v2>=0 && v2<SDL_SCANCODE_COUNT) {
 						if (v==1) keyboard[v2]=true;
 						if (v==0) keyboard[v2]=false;
 					} /* if */ 
@@ -128,9 +127,9 @@ int CRoadFighter::playing_cycle(void)
 	} /* if */ 
 
 	if (!playing_reachedend) {
-		int volume=(game->get_game_timmer()*MIX_MAX_VOLUME)/25;
+		int volume=(game->get_game_timmer()*SOUND_MAX_VOLUME)/25;
 		if (volume<0) volume=0;
-		if (volume>MIX_MAX_VOLUME) volume=MIX_MAX_VOLUME;
+		if (volume>SOUND_MAX_VOLUME) volume=SOUND_MAX_VOLUME;
 		Sound_music_volume(volume);
 	} /* if */ 
 
@@ -152,7 +151,7 @@ void CRoadFighter::playing_draw(SDL_Surface *screen)
 {
 	SDL_Rect r;
 
-	SDL_FillRect(screen,0,0);
+	SDL_FillSurfaceRect(screen,0,0);
 
 	scoreboard_draw(scoreboard_x,0,screen);
 

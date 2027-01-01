@@ -16,7 +16,7 @@
  *********************************************************************/
 
 /*
-*	Reduced for Road Fighter Remake and ported to SDL2: only the parts that
+*	Reduced for Road Fighter Remake and ported to SDL3: only the parts that
 *	the game uses are left.
 */
 
@@ -25,10 +25,12 @@
 
 #define PI 3.1414926535
 
-#define sge_clip_xmin(pnt) pnt->clip_rect.x
-#define sge_clip_xmax(pnt) pnt->clip_rect.x + pnt->clip_rect.w-1
-#define sge_clip_ymin(pnt) pnt->clip_rect.y
-#define sge_clip_ymax(pnt) pnt->clip_rect.y + pnt->clip_rect.h-1
+static SDL_Rect clip_rect(SDL_Surface *sfc)
+{
+	SDL_Rect r;
+	SDL_GetSurfaceClipRect(sfc,&r);
+	return r;
+}
 
 
 //==================================================================================
@@ -38,12 +40,13 @@
 static void _calcRect(SDL_Surface *src, SDL_Surface *dst, float theta, float xscale, float yscale, Uint16 px, Uint16 py, Uint16 qx, Uint16 qy, Sint16 *xmin, Sint16 *ymin, Sint16 *xmax, Sint16 *ymax)
 {
 	Sint16 x, y, rx, ry;
+	SDL_Rect const sclip = clip_rect(src), dclip = clip_rect(dst);
 	
 	// Clip to src surface
-	Sint16 sxmin = sge_clip_xmin(src);
-	Sint16 sxmax = sge_clip_xmax(src);
-	Sint16 symin = sge_clip_ymin(src);
-	Sint16 symax = sge_clip_ymax(src);
+	Sint16 sxmin = sclip.x;
+	Sint16 sxmax = sclip.x + sclip.w-1;
+	Sint16 symin = sclip.y;
+	Sint16 symax = sclip.y + sclip.h-1;
 	Sint16 sx[]={sxmin, sxmax, sxmin, sxmax};
 	Sint16 sy[]={symin, symax, symax, symin};
 	
@@ -86,14 +89,14 @@ static void _calcRect(SDL_Surface *src, SDL_Surface *dst, float theta, float xsc
 	*ymax += 1;
 	
 	//Clip to dst surface
-	if( *xmin < sge_clip_xmin(dst) )
-		*xmin = sge_clip_xmin(dst);
-	if( *xmax > sge_clip_xmax(dst) )
-		*xmax = sge_clip_xmax(dst);
-	if( *ymin < sge_clip_ymin(dst) )
-		*ymin = sge_clip_ymin(dst);
-	if( *ymax > sge_clip_ymax(dst) )
-		*ymax = sge_clip_ymax(dst);
+	if( *xmin < dclip.x )
+		*xmin = dclip.x;
+	if( *xmax > dclip.x + dclip.w-1 )
+		*xmax = dclip.x + dclip.w-1;
+	if( *ymin < dclip.y )
+		*ymin = dclip.y;
+	if( *ymax > dclip.y + dclip.h-1 )
+		*ymax = dclip.y + dclip.h-1;
 }
 
 
@@ -158,17 +161,18 @@ SDL_Rect sge_transform(SDL_Surface *src, SDL_Surface *dst, float angle, float xs
 	_calcRect(src, dst, theta, xscale, yscale, px, py, qx, qy, &xmin,&ymin, &xmax,&ymax);	
 
 	// Clip to src surface
-	Sint16 sxmin = sge_clip_xmin(src);
-	Sint16 sxmax = sge_clip_xmax(src);
-	Sint16 symin = sge_clip_ymin(src);
-	Sint16 symax = sge_clip_ymax(src);
+	SDL_Rect const sclip = clip_rect(src);
+	Sint16 sxmin = sclip.x;
+	Sint16 sxmax = sclip.x + sclip.w-1;
+	Sint16 symin = sclip.y;
+	Sint16 symax = sclip.y + sclip.h-1;
 
 	// Some terms in the transform are constant
 	Sint32 const dx = xmin - qx;
 	Sint32 const ctdx = ctx*dx;
 	Sint32 const stdx = sty*dx;
 	
-	if( src->format->BytesPerPixel != 4 || dst->format->BytesPerPixel != 4 )
+	if( SDL_BYTESPERPIXEL(src->format) != 4 || SDL_BYTESPERPIXEL(dst->format) != 4 )
 		return r;
 
 	SDL_LockSurface(src);

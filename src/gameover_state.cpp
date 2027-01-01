@@ -20,9 +20,8 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include "SDL.h"
-#include "SDL_ttf.h"
-#include "SDL_mixer.h"
+#include <SDL3/SDL.h>
+#include <SDL3_ttf/SDL_ttf.h>
 
 #include "sound.h"
 
@@ -41,14 +40,14 @@ int CRoadFighter::gameover_cycle(void)
 	if (state_timmer==0) {
 		gameover_state=0;
 		gameover_timmer=0;
-		Sound_music_volume(MIX_MAX_VOLUME);
+		Sound_music_volume(SOUND_MAX_VOLUME);
 		Sound_create_music("sound/gameover",0);
 	} /* if */ 
 
 	if (gameover_state==1) {
-		int volume=(gameover_timmer*MIX_MAX_VOLUME)/gameover_time;
+		int volume=(gameover_timmer*SOUND_MAX_VOLUME)/gameover_time;
 		if (volume<0) volume=0;
-		if (volume>MIX_MAX_VOLUME) volume=MIX_MAX_VOLUME;
+		if (volume>SOUND_MAX_VOLUME) volume=SOUND_MAX_VOLUME;
 		Sound_music_volume(volume);
 	}
 
@@ -66,7 +65,7 @@ int CRoadFighter::gameover_cycle(void)
 
 	if (gameover_state==1 && gameover_timmer<=0) {
 		Sound_release_music();
-		Sound_music_volume(MIX_MAX_VOLUME);
+		Sound_music_volume(SOUND_MAX_VOLUME);
 		return KONAMI_STATE;
 	} /* if */ 
 	return GAMEOVER_STATE;
@@ -78,7 +77,7 @@ void CRoadFighter::gameover_draw(SDL_Surface *screen)
 {
 	SDL_Rect r;
 
-	SDL_FillRect(screen,0,0);
+	SDL_FillSurfaceRect(screen,0,0);
 
 	/* Draw Scoreboard: */ 
 	if (gameover_state==1) {
@@ -103,7 +102,7 @@ void CRoadFighter::gameover_draw(SDL_Surface *screen)
 		r.w=text_sfc->w;
 		r.h=text_sfc->h;
 		SDL_BlitSurface(text_sfc,0,screen,&r);
-		SDL_FreeSurface(text_sfc);
+		SDL_DestroySurface(text_sfc);
 	}
 
 } /* CRoadFighter::gameover_draw */ 

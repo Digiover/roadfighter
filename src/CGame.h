@@ -21,6 +21,8 @@
 #ifndef __CROADFIGHTER_GAME_CLASS
 #define __CROADFIGHTER_GAME_CLASS
 
+#include "sound.h"
+
 #define SEMAPHORE_TIME	25
 
 #define QUICK_PARTS		256
@@ -121,7 +123,7 @@ private:
 	SOUNDT S_takefuel,S_redlight,S_greenlight,S_crash,S_water;
 	SOUNDT S_carstart,S_fuelempty,S_caradvance,S_collision;
 	SOUNDT S_truck;
-	Mix_Chunk *S_carengine,*S_carskid;
+	SOUNDT S_carengine,S_carskid;
 
 	/* Background: */ 
 	List<CObject> background;

@@ -23,9 +23,9 @@
 #include "stdio.h"
 #include "string.h"
 
-#include "SDL.h"
-#include "SDL_ttf.h"
-#include "SDL_image.h"
+#include <SDL3/SDL.h>
+#include <SDL3_ttf/SDL_ttf.h>
+#include <SDL3_image/SDL_image.h>
 #include "sge/sge_rotation.h"
 
 #include "CTile.h"
@@ -55,7 +55,7 @@ CTile::CTile(int x,int y,int dx,int dy,SDL_Surface *o,bool collision)
 	r.h=dy;
 	r.w=dx;
 
-	orig=SDL_CreateRGBSurface(0,dx,dy,32,RMASK,GMASK,BMASK,AMASK);
+	orig=SDL_CreateSurface(dx,dy,SDL_PIXELFORMAT_ARGB8888);
 	SDL_BlitSurface(o,&r,orig,0);
 
 	SDL_SetSurfaceBlendMode(orig,SDL_BLENDMODE_BLEND);
@@ -69,7 +69,7 @@ CTile::CTile(int x,int y,int dx,int dy,SDL_Surface *o,bool collision)
 		r2.y=r.y;
 		r2.w=r.w;
 		r2.h=r.h;
-		mask_collision=SDL_CreateRGBSurface(0,r.w,r.h,32,RMASK,GMASK,BMASK,AMASK);
+		mask_collision=SDL_CreateSurface(r.w,r.h,SDL_PIXELFORMAT_ARGB8888);
 		SDL_BlitSurface(o,&r2,mask_collision,0);
 		surface_bw(mask_collision,128);
 		collision_data=sge_make_cmap(mask_collision);
@@ -134,7 +134,7 @@ void CTile::draw_shaded(int x,int y,SDL_Surface *dest,int factor,int red,int gre
 		d.w=r.w;
 		d.h=r.h;
 		SDL_BlitSurface(tmp,0,dest,&d);
-		SDL_FreeSurface(tmp);
+		SDL_DestroySurface(tmp);
 	} /* if */ 
 } /* CTile::draw_shaded */ 
 
@@ -156,7 +156,7 @@ void CTile::draw_bicolor(int x,int y,SDL_Surface *dest,int factor,int r1,int g1,
 		d.w=r.w;
 		d.h=r.h;
 		SDL_BlitSurface(tmp,0,dest,&d);
-		SDL_FreeSurface(tmp);
+		SDL_DestroySurface(tmp);
 	} /* if */ 
 } /* CTile::draw_bicolor */ 
 
@@ -176,7 +176,7 @@ void CTile::draw_scaled(int x,int y,SDL_Surface *dest,float scale)
 		d.h=res->h;
 		SDL_BlitSurface(res,0,dest,&d);
 
-		SDL_FreeSurface(res);
+		SDL_DestroySurface(res);
 	}
 */ 
 } /* CTile::draw_scaled */ 
@@ -190,7 +190,7 @@ void CTile::draw_mask(int x,int y,SDL_Surface *dest)
 		if (mask_visualization==0) {
 			int i,j;
 
-			mask_visualization=SDL_CreateRGBSurface(0,r.w,r.h,32,0,0,0,0);
+			mask_visualization=SDL_CreateSurface(r.w,r.h,SDL_PIXELFORMAT_XRGB8888);
 			for(i=0;i<r.w;i++) {
 				for(j=0;j<r.h;j++) {
 					Uint32 color;
@@ -199,9 +199,9 @@ void CTile::draw_mask(int x,int y,SDL_Surface *dest)
 					SDL_LockSurface(orig);
                     color=getpixel(orig,i,j);
 					SDL_UnlockSurface(orig);
-                    SDL_GetRGBA(color,orig->format,&r,&g,&b,&a);
+                    get_rgba(orig,color,&r,&g,&b,&a);
 
-                    color=SDL_MapRGBA(mask_visualization->format,a,a,a,0);
+                    color=SDL_MapSurfaceRGBA(mask_visualization,a,a,a,0);
 					SDL_LockSurface(mask_visualization);
                     putpixel(mask_visualization,i,j,color);		
 					SDL_UnlockSurface(mask_visualization);
@@ -229,12 +229,12 @@ void CTile::clear(void)
 
 void CTile::free(void)
 {
-	if (orig!=0) SDL_FreeSurface(orig);
+	if (orig!=0) SDL_DestroySurface(orig);
 	orig=0;
-	if (mask_visualization!=0) SDL_FreeSurface(mask_visualization);
+	if (mask_visualization!=0) SDL_DestroySurface(mask_visualization);
 	mask_visualization=0;
 
-	if (mask_collision!=0) SDL_FreeSurface(mask_collision);
+	if (mask_collision!=0) SDL_DestroySurface(mask_collision);
 	mask_collision=0;
 
 	if (collision_data!=0) sge_destroy_cmap(collision_data);
@@ -271,10 +271,10 @@ TILE_SOURCE::TILE_SOURCE(char *filename)
 	strcpy(fname,filename);
 	tmp_sfc=IMG_Load(fname);
 
-	sfc = SDL_CreateRGBSurface(0,tmp_sfc->w,tmp_sfc->h,32,0,0,0,0);
+	sfc = SDL_CreateSurface(tmp_sfc->w,tmp_sfc->h,SDL_PIXELFORMAT_XRGB8888);
 	SDL_SetSurfaceBlendMode(tmp_sfc,SDL_BLENDMODE_NONE);
 	SDL_BlitSurface(tmp_sfc,0,sfc,0);
-	SDL_FreeSurface(tmp_sfc);
+	SDL_DestroySurface(tmp_sfc);
 } /* TILE_SOURCE::TILE_SOURCE */ 
 
 
@@ -282,7 +282,7 @@ TILE_SOURCE::~TILE_SOURCE(void)
 {
 	delete fname;
 	fname=0;
-	SDL_FreeSurface(sfc);
+	SDL_DestroySurface(sfc);
 } /* TILE_SOURCE::~TILE_SOURCE */ 
 
 
@@ -306,10 +306,10 @@ bool TILE_SOURCE::load(FILE *fp)
 	strcpy(fname,tmp);
 	tmp_sfc=IMG_Load(fname);
 
-	sfc = SDL_CreateRGBSurface(0,tmp_sfc->w,tmp_sfc->h,32,0,0,0,0);
+	sfc = SDL_CreateSurface(tmp_sfc->w,tmp_sfc->h,SDL_PIXELFORMAT_XRGB8888);
 	SDL_SetSurfaceBlendMode(tmp_sfc,SDL_BLENDMODE_NONE);
 	SDL_BlitSurface(tmp_sfc,0,sfc,0);
-	SDL_FreeSurface(tmp_sfc);
+	SDL_DestroySurface(tmp_sfc);
 
 	return true;
 } /* TILE_SOURCE::load */ 

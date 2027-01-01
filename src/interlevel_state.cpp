@@ -20,10 +20,9 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include "SDL.h"
-#include "SDL_image.h"
-#include "SDL_mixer.h"
-#include "SDL_ttf.h"
+#include <SDL3/SDL.h>
+#include <SDL3_image/SDL_image.h>
+#include <SDL3_ttf/SDL_ttf.h>
 
 #include "sound.h"
 
@@ -59,9 +58,9 @@ int CRoadFighter::interlevel_cycle(void)
 
 		int score1=0,score2=0;
 
-		if (levelintro_sfc!=0) SDL_FreeSurface(levelintro_sfc);
+		if (levelintro_sfc!=0) SDL_DestroySurface(levelintro_sfc);
 
-		Sound_music_volume(MIX_MAX_VOLUME);
+		Sound_music_volume(SOUND_MAX_VOLUME);
 		if (current_level>start_level && game!=0) {
 			List<int> l;
 			game->get_scores(&l);
@@ -78,7 +77,7 @@ int CRoadFighter::interlevel_cycle(void)
 		} /* if */ 
 
 		if (current_level<6) {
-			SDL_FreeSurface(scoreboard2_sfc);
+			SDL_DestroySurface(scoreboard2_sfc);
 			if (n_players>1) scoreboard2_sfc=IMG_Load("graphics/s_board12p.bmp");
 						else scoreboard2_sfc=IMG_Load("graphics/s_board11p.bmp");
 		} else {
@@ -158,11 +157,11 @@ int CRoadFighter::interlevel_cycle(void)
 		} /* if */ 
 		break;
 	case 4:/* Disappearing text */ 
-		Sound_music_volume((interlevel_timmer*MIX_MAX_VOLUME)/interlevel_time);
+		Sound_music_volume((interlevel_timmer*SOUND_MAX_VOLUME)/interlevel_time);
 		if (interlevel_timmer<=0) {
 			output_debug_message("CRoadFighter::interlevel_cycle: going to playing state.\n");
 			Sound_release_music();
-			Sound_music_volume(MIX_MAX_VOLUME);
+			Sound_music_volume(SOUND_MAX_VOLUME);
 			playing_reachedend=false;
 			return PLAYING_STATE;
 		} else interlevel_timmer--;
@@ -178,7 +177,7 @@ void CRoadFighter::interlevel_draw(SDL_Surface *screen)
 {
 	SDL_Rect r;
 
-	SDL_FillRect(screen,0,0);
+	SDL_FillSurfaceRect(screen,0,0);
 
 	switch(interlevel_state) {
 
@@ -271,7 +270,7 @@ void CRoadFighter::interlevel_draw(SDL_Surface *screen)
 				r.w=text_sfc->w;
 				r.h=text_sfc->h;
 				SDL_BlitSurface(text_sfc,0,screen,&r);
-				SDL_FreeSurface(text_sfc);
+				SDL_DestroySurface(text_sfc);
 			} else {
 				sprintf(text,"STAGE %.2i",current_level);
 
@@ -279,13 +278,13 @@ void CRoadFighter::interlevel_draw(SDL_Surface *screen)
 				if (v>=255) v=255;
 				c.r=c.g=c.b=v;
 				c.a=SDL_ALPHA_OPAQUE;
-				text_sfc=TTF_RenderText_Blended(font2big,text,c);
+				text_sfc=TTF_RenderText_Blended(font2big,text,0,c);
 				r.x=(desired_scoreboard_x)/2-text_sfc->w/2;
 				r.y=(screen->h/2)-text_sfc->h;
 				r.w=text_sfc->w;
 				r.h=text_sfc->h;
 				SDL_BlitSurface(text_sfc,0,screen,&r);
-				SDL_FreeSurface(text_sfc);
+				SDL_DestroySurface(text_sfc);
 			} // if 
 		}
 		break;

@@ -29,9 +29,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include "math.h"
-#include "SDL.h"
-#include "SDL_ttf.h"
-#include "SDL_mixer.h"
+#include <SDL3/SDL.h>
+#include <SDL3_ttf/SDL_ttf.h>
 
 #include "sound.h"
 
@@ -54,7 +53,7 @@ static const char *key_name(int key)
 {
 	static char names[3][32];
 	static int n=0;
-	const char *name=SDL_GetKeyName(SDL_GetKeyFromScancode((SDL_Scancode)key));
+	const char *name=SDL_GetKeyName(SDL_GetKeyFromScancode((SDL_Scancode)key,SDL_KMOD_NONE,false));
 	char *p;
 
 	/* The fonts are used with plain ASCII text only: */ 
@@ -85,9 +84,9 @@ int CRoadFighter::menu_cycle(void)
 	/* Appearing effect: */ 
 	case 0:
 		menu_timmer++;
-		Sound_music_volume((menu_timmer*MIX_MAX_VOLUME)/EFFECT_LENGTH);
+		Sound_music_volume((menu_timmer*SOUND_MAX_VOLUME)/EFFECT_LENGTH);
 		if (menu_timmer>=EFFECT_LENGTH) {
-			Sound_music_volume(MIX_MAX_VOLUME);
+			Sound_music_volume(SOUND_MAX_VOLUME);
 			menu_state=1;
 			menu_timmer=0;
 		} /* if */ 
@@ -109,7 +108,7 @@ int CRoadFighter::menu_cycle(void)
 			int i;
 			bool found=false;
 
-			for(i=0;!found && i<SDL_NUM_SCANCODES;i++) {
+			for(i=0;!found && i<SDL_SCANCODE_COUNT;i++) {
 				if (keyboard[i] && !old_keyboard[i]) {
 					if (i!=SDL_SCANCODE_ESCAPE &&
 						i!=SDL_SCANCODE_F12) {
@@ -286,7 +285,7 @@ int CRoadFighter::menu_cycle(void)
 	case 4:
 		menu_timmer--;
 
-		if (menu_timmer>=0) Sound_music_volume((menu_timmer*MIX_MAX_VOLUME)/EFFECT_LENGTH);
+		if (menu_timmer>=0) Sound_music_volume((menu_timmer*SOUND_MAX_VOLUME)/EFFECT_LENGTH);
 		if (menu_timmer<0) {
 
 			switch(menu_current_menu) {
@@ -461,7 +460,7 @@ void CRoadFighter::menu_draw(SDL_Surface *screen)
 				float f=float(menu_timmer)*(1.0F/float(EFFECT_LENGTH));
 				if (f<0.0) f=0.0;
 				if (f>=1.0) f=1.0;
-				SDL_FillRect(screen,0,0);
+				SDL_FillSurfaceRect(screen,0,0);
 				SDL_BlitSurface(tittle_sfc,0,screen,0);
 				if (f<1.0) surface_fader(screen,f,f,f,0);
 			}
@@ -482,7 +481,7 @@ void CRoadFighter::menu_draw(SDL_Surface *screen)
 				r.w=screen->w;
 				r.h=screen->h;
 
-				SDL_FillRect(screen,0,0);
+				SDL_FillSurfaceRect(screen,0,0);
 				SDL_BlitSurface(tittle_sfc,0,screen,&r);
 			}
 			break;
@@ -494,7 +493,7 @@ void CRoadFighter::menu_draw(SDL_Surface *screen)
 				float f=float(menu_timmer)*(1.0F/float(EFFECT_LENGTH));
 				if (f<0.0) f=0.0;
 				if (f>=1.0) f=1.0;
-				SDL_FillRect(screen,0,0);
+				SDL_FillSurfaceRect(screen,0,0);
 				sge_transform(tittle_sfc,screen,0,f,f,tittle_sfc->w/2,tittle_sfc->h/2,tittle_sfc->w/2,tittle_sfc->h/2);
 			}
 			break;
@@ -507,7 +506,7 @@ void CRoadFighter::menu_draw(SDL_Surface *screen)
 				if (f<0.0) f=0.0;
 				if (f>=1.0) f=1.0;
 				a=(1.0F-f)*260.0F;
-				SDL_FillRect(screen,0,0);
+				SDL_FillSurfaceRect(screen,0,0);
 				sge_transform(tittle_sfc,screen,a,f,f,tittle_sfc->w/2,tittle_sfc->h/2,tittle_sfc->w/2,tittle_sfc->h/2);
 			}
 			break;
@@ -523,13 +522,13 @@ void CRoadFighter::menu_draw(SDL_Surface *screen)
 			SDL_Surface *menu_sfc,*options_sfc;
 
 			/* Draw tittle: */ 
-			SDL_FillRect(screen,0,0);
+			SDL_FillSurfaceRect(screen,0,0);
 			SDL_BlitSurface(tittle_sfc,0,screen,0);
 
 			c.r=c.g=c.b=255;
 			c1.r=c1.g=c1.b=224;
 			c.a=c1.a=SDL_ALPHA_OPAQUE;
-			menu_sfc=TTF_RenderText_Blended(font2big,menu_tittle_text,c);
+			menu_sfc=TTF_RenderText_Blended(font2big,menu_tittle_text,0,c);
 			if (menu_nitems>5) {
 				options_sfc=multiline_text_surface2(menu_options_text,0,font2small,c1,c1,-1,0);
 			} else {
@@ -549,14 +548,14 @@ void CRoadFighter::menu_draw(SDL_Surface *screen)
 				r.w=bar_length;
 				r.h=4;
 
-				SDL_FillRect(screen,&r,SDL_MapRGB(screen->format,64,64,64));
+				SDL_FillSurfaceRect(screen,&r,SDL_MapSurfaceRGB(screen,64,64,64));
 
 				r.x=(screen->w/2-bar_length/2)+1;
 				r.y=int(screen->h*y_position)+1;
 				r.w=bar_length-2;
 				r.h=2;
 
-				SDL_FillRect(screen,&r,SDL_MapRGB(screen->format,255,255,255));
+				SDL_FillSurfaceRect(screen,&r,SDL_MapSurfaceRGB(screen,255,255,255));
 			}
 
 			/* Draw text: */ 
@@ -591,8 +590,8 @@ void CRoadFighter::menu_draw(SDL_Surface *screen)
 				SDL_BlitSurface(options_sfc,&r,screen,&r2);
 			}
 
-			SDL_FreeSurface(menu_sfc);
-			SDL_FreeSurface(options_sfc);
+			SDL_DestroySurface(menu_sfc);
+			SDL_DestroySurface(options_sfc);
 		}
 
 		break;
@@ -607,13 +606,13 @@ void CRoadFighter::menu_draw(SDL_Surface *screen)
 			float glow;
 
 			/* Draw tittle: */ 
-			SDL_FillRect(screen,0,0);
+			SDL_FillSurfaceRect(screen,0,0);
 			SDL_BlitSurface(tittle_sfc,0,screen,0);
 
 			c.r=c.g=c.b=255;
 			c1.r=c1.g=c1.b=224;
 			c.a=c1.a=SDL_ALPHA_OPAQUE;
-			menu_sfc=TTF_RenderText_Blended(font2big,menu_tittle_text,c);
+			menu_sfc=TTF_RenderText_Blended(font2big,menu_tittle_text,0,c);
 
 			glow=(float(fabs(sin(state_timmer/10.0F)))/2.0F)+0.125F;
 
@@ -642,14 +641,14 @@ void CRoadFighter::menu_draw(SDL_Surface *screen)
 				r.w=bar_length;
 				r.h=4;
 
-				SDL_FillRect(screen,&r,SDL_MapRGB(screen->format,64,64,64));
+				SDL_FillSurfaceRect(screen,&r,SDL_MapSurfaceRGB(screen,64,64,64));
 
 				r.x=(screen->w/2-bar_length/2)+1;
 				r.y=int(screen->h*y_position)+1;
 				r.w=bar_length-2;
 				r.h=2;
 
-				SDL_FillRect(screen,&r,SDL_MapRGB(screen->format,255,255,255));
+				SDL_FillSurfaceRect(screen,&r,SDL_MapSurfaceRGB(screen,255,255,255));
 			}
 
 			/* Draw text: */ 
@@ -676,8 +675,8 @@ void CRoadFighter::menu_draw(SDL_Surface *screen)
 				SDL_BlitSurface(arrow_sfc,0,screen,&r);
 //			}
 
-			SDL_FreeSurface(menu_sfc);
-			SDL_FreeSurface(options_sfc);
+			SDL_DestroySurface(menu_sfc);
+			SDL_DestroySurface(options_sfc);
 		}
 		break;
 	} /* switch */ 

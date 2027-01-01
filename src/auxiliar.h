@@ -32,10 +32,6 @@
 
 #if SDL_BYTEORDER == SDL_BIG_ENDIAN
 // PPC values:
-#define AMASK  0xff000000
-#define BMASK  0x000000ff
-#define GMASK  0x0000ff00
-#define RMASK  0x00ff0000
 #define AOFFSET 0
 #define BOFFSET 3
 #define GOFFSET 2
@@ -43,10 +39,6 @@
 
 #else
 // Intel values:
-#define AMASK  0xff000000
-#define BMASK  0x000000ff
-#define GMASK  0x0000ff00
-#define RMASK  0x00ff0000
 #define AOFFSET 3
 #define BOFFSET 0
 #define GOFFSET 1
@@ -72,6 +64,7 @@ TTF_Font *open_font(const char *name,int size);
 void putpixel(SDL_Surface *surface, int x, int y, Uint32 pixel);
 void maximumpixel(SDL_Surface *surface, int x, int y, Uint32 pixel);
 Uint32 getpixel(SDL_Surface *surface, int x, int y);
+void get_rgba(SDL_Surface *surface, Uint32 pixel, Uint8 *r, Uint8 *g, Uint8 *b, Uint8 *a);
 void draw_rectangle(SDL_Surface *surface, int x, int y, int w, int h, Uint32 pixel);
 void draw_line(SDL_Surface *SDL,int x1,int y1,int x2,int y2,Uint32 pixel);
 
