@@ -165,9 +165,26 @@ void finalizeSDL()
 
 
 #ifdef _WIN32
+/* The game files are next to the .exe. Go there, so that the game can be
+   started from any directory: */ 
+void go_to_game_directory(void)
+{
+	static WCHAR path[32768];
+	DWORD length=GetModuleFileNameW(0,path,32768);
+	WCHAR *p;
+
+	if (length==0 || length>=32768) return;
+	p=wcsrchr(path,L'\\');
+	if (p==0) return;
+	p[1]=0;	/* keep the backslash: "C:\" is not the same as "C:" */ 
+	SetCurrentDirectoryW(path);
+} /* go_to_game_directory */ 
+
+
 int PASCAL WinMain( HINSTANCE hInstance, HINSTANCE hPrevInstance,
                     LPSTR lpCmdLine, int nCmdShow)
 {
+	go_to_game_directory();
 	parse_arguments(__argc,__argv);
 
 #else
