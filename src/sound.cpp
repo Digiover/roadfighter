@@ -51,7 +51,6 @@ bool Sound_initialization(void)
 
 int Sound_initialization(int nc,int nrc)
 {
-    char SoundcardName[256];
 	int audio_rate = 44100;
 	int audio_channels = 2;
 	int audio_bufsize = AUDIO_BUFFER;
@@ -63,7 +62,8 @@ int Sound_initialization(int nc,int nrc)
 #ifdef __DEBUG_MESSAGES
 	output_debug_message("Initializing SDL_mixer.\n");
 #endif
-	if (Mix_OpenAudio(audio_rate, audio_format, audio_channels, audio_bufsize))  {
+	/* No allowed changes: the engine sound code needs 16 bit stereo samples. */ 
+	if (Mix_OpenAudioDevice(audio_rate, audio_format, audio_channels, audio_bufsize, NULL, 0))  {
 	  sound_enabled=false;
 #ifdef __DEBUG_MESSAGES
   	  output_debug_message("Unable to open audio: %s\n", Mix_GetError());
@@ -72,11 +72,10 @@ int Sound_initialization(int nc,int nrc)
 	  return -1;	
 	} /* if */ 
 
-	SDL_AudioDriverName (SoundcardName, sizeof (SoundcardName));
 	Mix_QuerySpec (&audio_rate, &audio_format, &audio_channels);
 #ifdef __DEBUG_MESSAGES
 	output_debug_message("    opened %s at %d Hz %d bit %s, %d bytes audio buffer\n",
-						 SoundcardName, audio_rate, audio_format & 0xFF,
+						 SDL_GetCurrentAudioDriver(), audio_rate, audio_format & 0xFF,
 						 audio_channels > 1 ? "stereo" : "mono", audio_bufsize);
 #endif
 
@@ -127,7 +126,6 @@ void Resume_playback(void)
 
 int Resume_playback(int nc,int nrc)
 {
-    char SoundcardName[256];
 	int audio_rate = 44100;
 	int audio_channels = 2;
 	int audio_bufsize = AUDIO_BUFFER;
@@ -139,7 +137,8 @@ int Resume_playback(int nc,int nrc)
 #ifdef __DEBUG_MESSAGES
 	output_debug_message("Initializing SDL_mixer.\n");
 #endif
-	if (Mix_OpenAudio(audio_rate, audio_format, audio_channels, audio_bufsize))  {
+	/* No allowed changes: the engine sound code needs 16 bit stereo samples. */ 
+	if (Mix_OpenAudioDevice(audio_rate, audio_format, audio_channels, audio_bufsize, NULL, 0))  {
 	  sound_enabled=false;
 #ifdef __DEBUG_MESSAGES
   	  output_debug_message("Unable to open audio: %s\n", Mix_GetError());
@@ -148,11 +147,10 @@ int Resume_playback(int nc,int nrc)
 	  return -1;	
 	} /* if */ 
 
-	SDL_AudioDriverName (SoundcardName, sizeof (SoundcardName));
 	Mix_QuerySpec (&audio_rate, &audio_format, &audio_channels);
 #ifdef __DEBUG_MESSAGES
 	output_debug_message("    opened %s at %d Hz %d bit %s, %d bytes audio buffer\n",
-						 SoundcardName, audio_rate, audio_format & 0xFF,
+						 SDL_GetCurrentAudioDriver(), audio_rate, audio_format & 0xFF,
 						 audio_channels > 1 ? "stereo" : "mono", audio_bufsize);
 #endif
 	

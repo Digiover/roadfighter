@@ -24,8 +24,6 @@
 #else
 #include <sys/time.h>
 #include <time.h>
-#define strupr(x) (x)
-// TODO: really find a replacement for strupr
 #endif
 #include <stdio.h>
 #include <stdlib.h>
@@ -37,7 +35,7 @@
 
 #include "sound.h"
 
-#include "sge/sge.h"
+#include "sge/sge_rotation.h"
 #include "CTile.h"
 #include "CObject.h"
 #include "CGame.h"
@@ -50,6 +48,24 @@ const int EFFECT_LENGTH=25;
 const int TEXT_EFFECT_LENGTH=16;
 
 extern int start_level;
+
+/* The name of a key in upper case. The result stays valid for 2 more calls: */ 
+static const char *key_name(int key)
+{
+	static char names[3][32];
+	static int n=0;
+	const char *name=SDL_GetKeyName(SDL_GetKeyFromScancode((SDL_Scancode)key));
+	char *p;
+
+	/* The fonts are used with plain ASCII text only: */ 
+	for(p=(char *)name;*p!=0 && (*p&0x80)==0;p++);
+	if (*name==0 || *p!=0) name=SDL_GetScancodeName((SDL_Scancode)key);
+
+	n=(n+1)%3;
+	SDL_strlcpy(names[n],name,sizeof(names[n]));
+	return SDL_strupr(names[n]);
+} /* key_name */ 
+
 
 int CRoadFighter::menu_cycle(void)
 {
@@ -93,23 +109,23 @@ int CRoadFighter::menu_cycle(void)
 			int i;
 			bool found=false;
 
-			for(i=0;!found && i<SDLK_LAST;i++) {
+			for(i=0;!found && i<SDL_NUM_SCANCODES;i++) {
 				if (keyboard[i] && !old_keyboard[i]) {
-					if ((SDLKey)i!=SDLK_ESCAPE &&
-						(SDLKey)i!=SDLK_F12) {
+					if (i!=SDL_SCANCODE_ESCAPE &&
+						i!=SDL_SCANCODE_F12) {
 						switch(menu_redefining_key) {
-						case 0:if (i!=left_key && i!=fire_key) right_key=(SDLKey)i;
+						case 0:if (i!=left_key && i!=fire_key) right_key=i;
 							   break;
-						case 1:if (i!=right_key && i!=fire_key) left_key=(SDLKey)i;
+						case 1:if (i!=right_key && i!=fire_key) left_key=i;
 							   break;
-						case 2:if (i!=right_key && i!=left_key) fire_key=(SDLKey)i;
+						case 2:if (i!=right_key && i!=left_key) fire_key=i;
 							   break;
 
-						case 3:if (i!=left2_key && i!=fire2_key) right2_key=(SDLKey)i;
+						case 3:if (i!=left2_key && i!=fire2_key) right2_key=i;
 							   break;
-						case 4:if (i!=right2_key && i!=fire2_key) left2_key=(SDLKey)i;
+						case 4:if (i!=right2_key && i!=fire2_key) left2_key=i;
 							   break;
-						case 5:if (i!=right2_key && i!=left2_key) fire2_key=(SDLKey)i;
+						case 5:if (i!=right2_key && i!=left2_key) fire2_key=i;
 							   break;
 						} /* switch */ 
 					} /* if */ 
@@ -118,11 +134,11 @@ int CRoadFighter::menu_cycle(void)
 				} /* if */ 
 			} /* for */ 
 		} else {
-			if (keyboard[SDLK_DOWN] && !old_keyboard[SDLK_DOWN]) {
+			if (keyboard[SDL_SCANCODE_DOWN] && !old_keyboard[SDL_SCANCODE_DOWN]) {
 				Sound_play(S_menu_move);
 				menu_item++;
 			} /* if */ 
-			if (keyboard[SDLK_UP] && !old_keyboard[SDLK_UP]) {
+			if (keyboard[SDL_SCANCODE_UP] && !old_keyboard[SDL_SCANCODE_UP]) {
 				Sound_play(S_menu_move);
 				menu_item--;
 			} /* if */ 
@@ -130,12 +146,12 @@ int CRoadFighter::menu_cycle(void)
 			if (menu_item>menu_nitems-1) menu_item=menu_nitems-1;
 
 			if ((keyboard[fire_key] && !old_keyboard[fire_key]) ||
-				(keyboard[SDLK_SPACE] && !old_keyboard[SDLK_SPACE]) ||
+				(keyboard[SDL_SCANCODE_SPACE] && !old_keyboard[SDL_SCANCODE_SPACE]) ||
 				(keyboard[right_key] && !old_keyboard[right_key]) ||
 				(keyboard[left_key] && !old_keyboard[left_key]) ||
-				(keyboard[SDLK_ESCAPE] && !old_keyboard[SDLK_ESCAPE])) {
+				(keyboard[SDL_SCANCODE_ESCAPE] && !old_keyboard[SDL_SCANCODE_ESCAPE])) {
 				if ((keyboard[left_key] && !old_keyboard[left_key]) ||
-					(keyboard[SDLK_ESCAPE] && !old_keyboard[SDLK_ESCAPE])) {
+					(keyboard[SDL_SCANCODE_ESCAPE] && !old_keyboard[SDL_SCANCODE_ESCAPE])) {
 					menu_item=menu_nitems-1;
 				} /* if */ 
 
@@ -380,9 +396,9 @@ int CRoadFighter::menu_cycle(void)
 			strcpy(menu_tittle_text,"PLAYER 1:");
 			delete menu_options_text;
 			sprintf(tmp,"RIGHT : %s\nLEFT : %s\nFIRE : %s\nBACK\n",
-					(menu_redefining_key==0 ? "":strupr(SDL_GetKeyName((SDLKey)right_key))),
-					(menu_redefining_key==1 ? "":strupr(SDL_GetKeyName((SDLKey)left_key))),
-					(menu_redefining_key==2 ? "":strupr(SDL_GetKeyName((SDLKey)fire_key))));
+					(menu_redefining_key==0 ? "":key_name(right_key)),
+					(menu_redefining_key==1 ? "":key_name(left_key)),
+					(menu_redefining_key==2 ? "":key_name(fire_key)));
 			menu_options_text=new char[strlen(tmp)+1];
 			strcpy(menu_options_text,tmp);
 			menu_nitems=4;
@@ -394,9 +410,9 @@ int CRoadFighter::menu_cycle(void)
 			strcpy(menu_tittle_text,"PLAYER 2:");
 			delete menu_options_text;
 			sprintf(tmp,"RIGHT : %s\nLEFT : %s\nFIRE : %s\nBACK\n",
-					(menu_redefining_key==3 ? "":strupr(SDL_GetKeyName((SDLKey)right2_key))),
-					(menu_redefining_key==4 ? "":strupr(SDL_GetKeyName((SDLKey)left2_key))),
-					(menu_redefining_key==5 ? "":strupr(SDL_GetKeyName((SDLKey)fire2_key))));
+					(menu_redefining_key==3 ? "":key_name(right2_key)),
+					(menu_redefining_key==4 ? "":key_name(left2_key)),
+					(menu_redefining_key==5 ? "":key_name(fire2_key)));
 			menu_options_text=new char[strlen(tmp)+1];
 			strcpy(menu_options_text,tmp);
 			menu_nitems=4;
@@ -479,7 +495,7 @@ void CRoadFighter::menu_draw(SDL_Surface *screen)
 				if (f<0.0) f=0.0;
 				if (f>=1.0) f=1.0;
 				SDL_FillRect(screen,0,0);
-				sge_transform(tittle_sfc,screen,0,f,f,tittle_sfc->w/2,tittle_sfc->h/2,tittle_sfc->w/2,tittle_sfc->h/2,0);
+				sge_transform(tittle_sfc,screen,0,f,f,tittle_sfc->w/2,tittle_sfc->h/2,tittle_sfc->w/2,tittle_sfc->h/2);
 			}
 			break;
 
@@ -492,7 +508,7 @@ void CRoadFighter::menu_draw(SDL_Surface *screen)
 				if (f>=1.0) f=1.0;
 				a=(1.0F-f)*260.0F;
 				SDL_FillRect(screen,0,0);
-				sge_transform(tittle_sfc,screen,a,f,f,tittle_sfc->w/2,tittle_sfc->h/2,tittle_sfc->w/2,tittle_sfc->h/2,0);
+				sge_transform(tittle_sfc,screen,a,f,f,tittle_sfc->w/2,tittle_sfc->h/2,tittle_sfc->w/2,tittle_sfc->h/2);
 			}
 			break;
 		} /* switch */ 
@@ -512,6 +528,7 @@ void CRoadFighter::menu_draw(SDL_Surface *screen)
 
 			c.r=c.g=c.b=255;
 			c1.r=c1.g=c1.b=224;
+			c.a=c1.a=SDL_ALPHA_OPAQUE;
 			menu_sfc=TTF_RenderText_Blended(font2big,menu_tittle_text,c);
 			if (menu_nitems>5) {
 				options_sfc=multiline_text_surface2(menu_options_text,0,font2small,c1,c1,-1,0);
@@ -595,6 +612,7 @@ void CRoadFighter::menu_draw(SDL_Surface *screen)
 
 			c.r=c.g=c.b=255;
 			c1.r=c1.g=c1.b=224;
+			c.a=c1.a=SDL_ALPHA_OPAQUE;
 			menu_sfc=TTF_RenderText_Blended(font2big,menu_tittle_text,c);
 
 			glow=(float(fabs(sin(state_timmer/10.0F)))/2.0F)+0.125F;

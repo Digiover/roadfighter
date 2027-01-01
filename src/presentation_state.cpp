@@ -51,7 +51,7 @@ int CRoadFighter::presentation_cycle(void)
 
 	key_pressed=false;
 	if (state_timmer>=5) {
-		for(i=0;i<SDLK_LAST;i++) {
+		for(i=0;i<SDL_NUM_SCANCODES;i++) {
 			if (keyboard[i] && !old_keyboard[i]) key_pressed=true;
 		} /* for */ 
 	} /* if */ 

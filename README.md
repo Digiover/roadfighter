@@ -49,11 +49,11 @@ Special Thanks To:
 
 You will need to have the following dependencies installed:
 
-**SDL 1.2, SDL_image, SDL_mixer, SDL_ttf, fonts-dejavu**
+**SDL2, SDL2_image, SDL2_mixer, SDL2_ttf, fonts-dejavu**
 
 On Debian/Ubuntu you can get all necessary packages by typing:
 
-    # apt install g++ libsdl1.2-dev libsdl-image1.2-dev libsdl-mixer1.2-dev libsdl-ttf2.0-dev make fonts-dejavu
+    # apt install g++ make pkg-config libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libsdl2-ttf-dev fonts-dejavu
 
 The game first looks for the DejaVu fonts in `/usr/share/fonts/truetype/dejavu` and
 then in its own `fonts` directory, so it also works without the font package.
@@ -69,14 +69,14 @@ Once the compilation has finished, execute the created binary:
 
     $ ./roadfighter
 
-On Windows, extract these SDL 1.2 "VC" development packages from https://www.libsdl.org
-to `..\sdl`, each in a folder with the name of its zip file, and run `build-windows.cmd`
+On Windows, extract these SDL2 "VC" development packages from https://github.com/libsdl-org
+to `..\sdl2`, each in a folder with the name of its zip file, and run `build-windows.cmd`
 (needs the Visual Studio C++ tools). The game ends up in `build\windows`.
 
- * SDL-devel-1.2.15-VC.zip
- * SDL_image-devel-1.2.12-VC.zip
- * SDL_mixer-devel-1.2.12-VC.zip
- * SDL_ttf-devel-2.0.11-VC.zip
+ * SDL2-devel-2.32.10-VC.zip
+ * SDL2_image-devel-2.8.12-VC.zip
+ * SDL2_mixer-devel-2.8.2-VC.zip
+ * SDL2_ttf-devel-2.24.0-VC.zip
 
 Command-line options:
 ---------------------

@@ -21,6 +21,7 @@
 #ifndef __RF_TILE_CLASS
 #define __RF_TILE_CLASS
 
+#include <stdio.h>
 #include "sge/sge_collision.h"
 
 class CTile {

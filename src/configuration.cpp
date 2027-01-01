@@ -20,6 +20,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "SDL.h"
 #include "SDL_mixer.h"
 #include "SDL_image.h"
@@ -33,43 +34,42 @@
 #include "CRoadFighter.h"
 #include "filehandling.h"
 
+/* First line of the configuration file. Files without it are from version 1.1.0
+   or older: these have SDL 1.2 key numbers, that mean other keys in SDL2. */ 
+#define CONFIGURATION_HEADER	"SCANCODES"
+
+
 void CRoadFighter::load_configuration(void)
 {
-	int a,b,c;
+	char header[16];
+	int keys[6],extras,i;
+	bool ok;
 	FILE *fp;
 
 	fp=f1open("RoadFighter.cfg", "r", USERDATA);
-	if (fp==0) {
+	ok=(fp!=0 &&
+		1==fscanf(fp,"%15s",header) &&
+		strcmp(header,CONFIGURATION_HEADER)==0);
+	for(i=0;ok && i<6;i++) {
+		ok=(1==fscanf(fp,"%i",&keys[i]) &&
+			keys[i]>0 && keys[i]<SDL_NUM_SCANCODES);
+	} /* for */ 
+	if (ok) ok=(1==fscanf(fp,"%i",&extras));
+	if (fp!=0) fclose(fp);
+
+	if (!ok) {
 		default_configuration();
 		save_configuration();
 		return;
 	} /* if */ 
-	if (3!=fscanf(fp,"%i %i %i",&a,&b,&c)) {
-		fclose(fp);
-		default_configuration();
-		save_configuration();
-		return;
-	} /* if */ 
-	left_key=a;
-	right_key=b;
-	fire_key=c;
-	if (3!=fscanf(fp,"%i %i %i",&a,&b,&c)) {
-		fclose(fp);
-		default_configuration();
-		save_configuration();
-		return;
-	} /* if */ 
-	left2_key=a;
-	right2_key=b;
-	fire2_key=c;
-	if (1!=fscanf(fp,"%i",&a)) {
-		fclose(fp);
-		default_configuration();
-		save_configuration();
-		return;
-	} /* if */ 
-	if (a==1) game_remake_extras=true;
-		 else game_remake_extras=false;
+
+	left_key=keys[0];
+	right_key=keys[1];
+	fire_key=keys[2];
+	left2_key=keys[3];
+	right2_key=keys[4];
+	fire2_key=keys[5];
+	game_remake_extras=(extras==1);
 
 } /* CRoadFighter::load_configuration */ 
 
@@ -80,6 +80,7 @@ void CRoadFighter::save_configuration(void)
 
 	fp=f1open("RoadFighter.cfg", "w", USERDATA);
 	if (fp==0) return;
+	fprintf(fp,"%s\n",CONFIGURATION_HEADER);
 	fprintf(fp,"%i %i %i\n",left_key,right_key,fire_key);
 	fprintf(fp,"%i %i %i\n",left2_key,right2_key,fire2_key);
 	if (game_remake_extras) fprintf(fp,"1\n");
@@ -90,13 +91,13 @@ void CRoadFighter::save_configuration(void)
 
 void CRoadFighter::default_configuration(void)
 {
-	left_key=SDLK_LEFT;
-	right_key=SDLK_RIGHT;
-	fire_key=SDLK_SPACE;
+	left_key=SDL_SCANCODE_LEFT;
+	right_key=SDL_SCANCODE_RIGHT;
+	fire_key=SDL_SCANCODE_SPACE;
 
-	left2_key=SDLK_a;
-	right2_key=SDLK_d;
-	fire2_key=SDLK_LSHIFT;
+	left2_key=SDL_SCANCODE_A;
+	right2_key=SDL_SCANCODE_D;
+	fire2_key=SDL_SCANCODE_LSHIFT;
 
 	game_remake_extras=true;
 } /* CRoadFighter::default_configuration */ 

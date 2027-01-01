@@ -59,7 +59,7 @@ int CRoadFighter::gameover_cycle(void)
 		(state_timmer>=gameover_time*6 ||
 		 (state_timmer>=gameover_time &&
 		 ((keyboard[fire_key] && !old_keyboard[fire_key]) ||
-		  (keyboard[SDLK_ESCAPE] && !old_keyboard[SDLK_ESCAPE]))))) {
+		  (keyboard[SDL_SCANCODE_ESCAPE] && !old_keyboard[SDL_SCANCODE_ESCAPE]))))) {
 		gameover_state=1;
 		if (gameover_timmer>=gameover_time) gameover_timmer=gameover_time;
 	} /* if */ 
@@ -94,7 +94,7 @@ void CRoadFighter::gameover_draw(SDL_Surface *screen)
 		SDL_Surface *text_sfc;
 		float f=1.0;
 
-		text_sfc=SDL_DisplayFormat(gameover_sfc);
+		text_sfc=display_format(gameover_sfc);
 		f=float(gameover_timmer)/gameover_time;	
 		if (f>=1.0) f=1.0;
 		if (f<1.0) surface_fader(text_sfc,f,f,f,0);

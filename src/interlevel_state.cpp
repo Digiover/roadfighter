@@ -128,7 +128,7 @@ int CRoadFighter::interlevel_cycle(void)
 		if (state_timmer>=interlevel_time*4 ||
 			(interlevel_timmer>=(interlevel_time*2) &&
 			 ((keyboard[fire_key] && !old_keyboard[fire_key]) ||
-			  (keyboard[SDLK_ESCAPE] && !old_keyboard[SDLK_ESCAPE])))) {
+			  (keyboard[SDL_SCANCODE_ESCAPE] && !old_keyboard[SDL_SCANCODE_ESCAPE])))) {
 			output_debug_message("CRoadFighter::interlevel_cycle: going to state 2.\n");
 			interlevel_state=2;
 			if (interlevel_timmer>=interlevel_time) interlevel_timmer=interlevel_time;
@@ -149,7 +149,7 @@ int CRoadFighter::interlevel_cycle(void)
 		if (interlevel_timmer>=interlevel_time*5 ||
 			(interlevel_timmer>=interlevel_time &&
 			 ((keyboard[fire_key] && !old_keyboard[fire_key]) ||
-			  (keyboard[SDLK_ESCAPE] && !old_keyboard[SDLK_ESCAPE])))) {
+			  (keyboard[SDL_SCANCODE_ESCAPE] && !old_keyboard[SDL_SCANCODE_ESCAPE])))) {
 			output_debug_message("CRoadFighter::interlevel_cycle: going to state 4.\n");
 			interlevel_state=4;
 			if (interlevel_timmer>=interlevel_time) interlevel_timmer=interlevel_time;
@@ -260,7 +260,7 @@ void CRoadFighter::interlevel_draw(SDL_Surface *screen)
 
 			if (levelintro_sfc!=0) {
 
-				text_sfc=SDL_DisplayFormat(levelintro_sfc);
+				text_sfc=display_format(levelintro_sfc);
 
 				f=float(interlevel_timmer)/interlevel_time;	
 				if (f>=1.0) f=1.0;
@@ -278,6 +278,7 @@ void CRoadFighter::interlevel_draw(SDL_Surface *screen)
 				v=(interlevel_timmer*255)/interlevel_time;	
 				if (v>=255) v=255;
 				c.r=c.g=c.b=v;
+				c.a=SDL_ALPHA_OPAQUE;
 				text_sfc=TTF_RenderText_Blended(font2big,text,c);
 				r.x=(desired_scoreboard_x)/2-text_sfc->w/2;
 				r.y=(screen->h/2)-text_sfc->h;

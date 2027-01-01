@@ -28,6 +28,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#define SDL_MAIN_HANDLED	/* this file has its own WinMain */ 
 #include "SDL.h"
 #include "SDL_ttf.h"
 #include "SDL_mixer.h"
@@ -61,71 +62,102 @@ bool fullscreen=false;
 #endif
 
 int init_time=0;
-SDL_Surface *screen_sfc;
+SDL_Window *window=0;
+SDL_Renderer *renderer=0;
+SDL_Texture *screen_texture=0;
+SDL_Surface *screen_sfc;	/* the game draws here, present_screen() shows it */ 
 CRoadFighter *game=0;
-int screen_flags= /* SDL_GLSDL | SDL_DOUBLEBUF | */ 
-				  /* SDL_HWSURFACE | SDL_DOUBLEBUF | */ 
-				  0;
-
 
 /*						AUXILIAR FUNCTION DEFINITION:							*/ 
 
-SDL_Surface* initializeSDL(int moreflags)
+bool create_screen_texture(void)
 {
-	char VideoName[256];
-	SDL_Surface *screen;
+	if (screen_texture!=0) SDL_DestroyTexture(screen_texture);
+	screen_texture=SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGB888, SDL_TEXTUREACCESS_STREAMING,
+									 SCREEN_X, SCREEN_Y);
+	return screen_texture!=0;
+} /* create_screen_texture */ 
 
-	//int flags = SDL_HWSURFACE | SDL_DOUBLEBUF | SDL_HWPALETTE;
-	int flags = screen_flags|moreflags;
-	if (SDL_Init(SDL_INIT_VIDEO|SDL_INIT_AUDIO)<0) return 0;
+
+SDL_Surface* initializeSDL(void)
+{
+	SDL_Surface *screen=0;
+
+	SDL_SetMainReady();
 
 	output_debug_message("Initializing SDL video subsystem.\n");
-	if ((SDL_Init(SDL_INIT_VIDEO)) == -1)
-	{
-	  output_debug_message("Couldn't initialize video subsystem: %s\n", SDL_GetError());
-	  exit(-1);
-	}
-	SDL_VideoDriverName (VideoName, sizeof (VideoName));
-    output_debug_message("SDL driver used: %s\n", VideoName);
-    // Set the environment variable SDL_VIDEODRIVER to override
-    // For Linux: x11 (default), dga, fbcon, directfb, svgalib,
-    //            ggi, aalib
-    // For Windows: directx (default), windib
-	output_debug_message("SDL video subsystem initialized.\n");
-
+	if (SDL_Init(SDL_INIT_VIDEO)<0) {
+		output_debug_message("Couldn't initialize video subsystem: %s\n", SDL_GetError());
+		return 0;
+	} /* if */ 
 	atexit(SDL_Quit);
-	SDL_WM_SetCaption(application_name, 0);
-	if (fullscreen) SDL_ShowCursor(SDL_DISABLE);
+	// Set the environment variable SDL_VIDEODRIVER to override
+	output_debug_message("SDL driver used: %s\n", SDL_GetCurrentVideoDriver());
+
+	/* Without audio the game runs silently: */ 
+	if (SDL_InitSubSystem(SDL_INIT_AUDIO)<0) {
+		output_debug_message("Couldn't initialize audio subsystem: %s\n", SDL_GetError());
+	} /* if */ 
 	Sound_initialization();
 
 	pause(1000);
 
-	screen = SDL_SetVideoMode(SCREEN_X, SCREEN_Y, COLOUR_DEPTH, flags);
+	/* Fullscreen uses the desktop resolution; the renderer scales the picture: */ 
+	SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "linear");
+	window=SDL_CreateWindow(application_name, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+							SCREEN_X, SCREEN_Y, (fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0));
+	if (window!=0) renderer=SDL_CreateRenderer(window, -1, 0);
+	if (renderer!=0 &&
+		SDL_RenderSetLogicalSize(renderer, SCREEN_X, SCREEN_Y)==0 &&
+		create_screen_texture()) {
+		screen=SDL_CreateRGBSurface(0, SCREEN_X, SCREEN_Y, COLOUR_DEPTH, 0, 0, 0, 0);
+	} /* if */ 
 
-	if (screen == NULL) {
+	if (screen==0) {
 		output_debug_message("Couldn't set %ix%ix%i", SCREEN_X, SCREEN_Y, COLOUR_DEPTH);
-	    if (fullscreen) output_debug_message(",fullscreen,");
-	    output_debug_message(" video mode: %s\n",SDL_GetError ());
-	    exit(-1);
-	} else {
-	    output_debug_message("Set the video resolution to: %ix%ix%i",
-				 SDL_GetVideoSurface()->w, SDL_GetVideoSurface()->h,
-				 SDL_GetVideoSurface()->format->BitsPerPixel);
-	    if (fullscreen) output_debug_message(",fullscreen");
-	    output_debug_message("\n");
-    } /* if */ 
+		if (fullscreen) output_debug_message(",fullscreen,");
+		output_debug_message(" video mode: %s\n", SDL_GetError());
+		return 0;
+	} /* if */ 
+	output_debug_message("Set the video resolution to: %ix%ix%i", screen->w, screen->h,
+						 screen->format->BitsPerPixel);
+	if (fullscreen) output_debug_message(",fullscreen");
+	output_debug_message("\n");
+
+	if (fullscreen) SDL_ShowCursor(SDL_DISABLE);
 
 	TTF_Init();
 
-	SDL_EnableUNICODE(1);
-	
 	return screen;
 } /* initializeSDL */ 
+
+
+void present_screen(void)
+{
+	SDL_UpdateTexture(screen_texture, 0, screen_sfc->pixels, screen_sfc->pitch);
+	SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
+	SDL_RenderClear(renderer);
+	SDL_RenderCopy(renderer, screen_texture, 0, 0);
+	SDL_RenderPresent(renderer);
+} /* present_screen */ 
+
+
+void toggle_fullscreen(void)
+{
+	if (SDL_SetWindowFullscreen(window, (fullscreen ? 0 : SDL_WINDOW_FULLSCREEN_DESKTOP))==0) {
+		fullscreen=!fullscreen;
+		SDL_ShowCursor(fullscreen ? SDL_DISABLE : SDL_ENABLE);
+	} /* if */ 
+} /* toggle_fullscreen */ 
 
 
 void finalizeSDL()
 {
 	TTF_Quit();
+	SDL_FreeSurface(screen_sfc);
+	SDL_DestroyTexture(screen_texture);
+	SDL_DestroyRenderer(renderer);
+	SDL_DestroyWindow(window);
 //	Sound_release();
 	SDL_Quit();
 } /* finalizeSDL */ 
@@ -152,7 +184,7 @@ int main(int argc, char** argv)
 
 
 	time=init_time=GetTickCount();
-	screen_sfc = initializeSDL((fullscreen ? SDL_FULLSCREEN : 0));
+	screen_sfc = initializeSDL();
 	if (screen_sfc==0) return 0;
 
 	game=new CRoadFighter();
@@ -167,76 +199,30 @@ int main(int argc, char** argv)
 						quit = true;
 					}
 					if (event.key.keysym.sym==SDLK_F4) {
-						SDLMod modifiers;
-						modifiers=SDL_GetModState();
-						if ((modifiers&KMOD_ALT)!=0) {
+						if ((SDL_GetModState()&KMOD_ALT)!=0) {
 							quit=true;
 						}
 					}
 #ifdef __APPLE__
                     // different quit shortcut on OSX: apple+Q
                     if (event.key.keysym.sym == SDLK_q) {
-                        SDLMod modifiers;
-                        modifiers = SDL_GetModState();
-                        if ((modifiers&KMOD_META) != 0) {
+                        if ((SDL_GetModState()&KMOD_GUI) != 0) {
                             quit = true;
                         }
                     }
 #endif
 					// fullscreen
-/*
-FIXME: the code below is a big copy/paste; it should be in a separate function in stead
-*/
-
 #ifdef __APPLE__
-					if (event.key.keysym.sym == SDLK_f) {
-						SDLMod modifiers;
-
-						modifiers=SDL_GetModState();
-
-						if ((modifiers&KMOD_META) != 0) {
-							Stop_playback();
-							/* Toogle FULLSCREEN mode: */ 
-							if (fullscreen) fullscreen=false;
-									   else fullscreen=true;
-							SDL_QuitSubSystem(SDL_INIT_VIDEO);
-							SDL_InitSubSystem(SDL_INIT_VIDEO);
-							if (SDL_WasInit(SDL_INIT_VIDEO)) {
-								screen_sfc = SDL_SetVideoMode(SCREEN_X, SCREEN_Y, COLOUR_DEPTH, 
-															  (fullscreen ? SDL_FULLSCREEN : 0) | screen_flags);
-								SDL_WM_SetCaption(application_name, 0);
-								SDL_ShowCursor(SDL_DISABLE);
-							} else {
-								quit = true;
-							} /* if */ 
-							Resume_playback();
-						} /* if */ 
-					} /* if */ 
+					if (event.key.keysym.sym == SDLK_f &&
+						(SDL_GetModState()&KMOD_GUI)!=0) toggle_fullscreen();
 #endif
-					
-					if (event.key.keysym.sym==SDLK_RETURN) {
-						SDLMod modifiers;
+					if (event.key.keysym.sym==SDLK_RETURN && event.key.repeat==0 &&
+						(SDL_GetModState()&KMOD_ALT)!=0) toggle_fullscreen();
+                    break;
 
-						modifiers=SDL_GetModState();
-
-						if ((modifiers&KMOD_ALT)!=0) {
-							Stop_playback();
-							/* Toogle FULLSCREEN mode: */ 
-							if (fullscreen) fullscreen=false;
-									   else fullscreen=true;
-							SDL_QuitSubSystem(SDL_INIT_VIDEO);
-							SDL_InitSubSystem(SDL_INIT_VIDEO);
-							if (SDL_WasInit(SDL_INIT_VIDEO)) {
-								screen_sfc = SDL_SetVideoMode(SCREEN_X, SCREEN_Y, COLOUR_DEPTH, 
-															  (fullscreen ? SDL_FULLSCREEN : 0) | screen_flags);
-								SDL_WM_SetCaption(application_name, 0);
-								SDL_ShowCursor(SDL_DISABLE);
-							} else {
-								quit = true;
-							} /* if */ 
-							Resume_playback();
-						} /* if */ 
-					} /* if */ 
+                /* The graphics card lost its textures */ 
+                case SDL_RENDER_DEVICE_RESET:
+                    if (!create_screen_texture()) quit = true;
                     break;
 
                 /* SDL_QUIT event (window close) */ 
@@ -256,7 +242,7 @@ FIXME: the code below is a big copy/paste; it should be in a separate function i
 			if (!game->cycle()) quit=true;	
 			SDL_SetClipRect(screen_sfc, 0);
 			game->draw(screen_sfc);
-			SDL_Flip(screen_sfc);
+			present_screen();
 		} /* if */ 
 		SDL_Delay(1);
 	}

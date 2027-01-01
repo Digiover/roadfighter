@@ -77,7 +77,7 @@ CRoadFighter::CRoadFighter(void)
 	scoreboard_x=-1;
 	desired_scoreboard_x=SCREEN_X;
 
-	for(i=0;i<SDLK_LAST;i++) old_keyboard[i]=0;
+	for(i=0;i<SDL_NUM_SCANCODES;i++) old_keyboard[i]=0;
 
 	font1=open_font("DejaVuSerif-Italic.ttf", 12);
 	font2big=open_font("DejaVuSerif-Bold.ttf", 21);
@@ -110,6 +110,7 @@ CRoadFighter::CRoadFighter(void)
 				   "BETA TESTING: Jason Eames (JEames), Miikka Poikela (McBain), Jorrith Schaap (Jorito), Santi Ontañón (Brain)"
 				   "        ";
 		c.r=c.g=c.b=128;
+		c.a=SDL_ALPHA_OPAQUE;
 
 		credits_sfc=TTF_RenderText_Blended(font1,text,c);
 		credits2_sfc=TTF_RenderText_Blended(font1,text,c);
@@ -122,15 +123,15 @@ CRoadFighter::CRoadFighter(void)
 	{
 		SDL_Surface *sfc;
 
-		sfc = SDL_DisplayFormat(konami1_sfc);
+		sfc = display_format(konami1_sfc);
 		SDL_FreeSurface(konami1_sfc);
 		konami1_sfc=sfc;
 
-		sfc = SDL_DisplayFormat(konami2_sfc);
+		sfc = display_format(konami2_sfc);
 		SDL_FreeSurface(konami2_sfc);
 		konami2_sfc=sfc;
 
-		sfc = SDL_DisplayFormat(tittle_sfc);
+		sfc = display_format(tittle_sfc);
 		SDL_FreeSurface(tittle_sfc);
 		tittle_sfc=sfc;
 
@@ -199,7 +200,7 @@ bool CRoadFighter::cycle(void)
 {
 	int i,old_state=state;
 	bool retval=true;
-	keyboard = (unsigned char *)SDL_GetKeyState(NULL);;
+	keyboard = (unsigned char *)SDL_GetKeyboardState(NULL);
 
 	switch(state) {
 	case PRESENTATION_STATE:state=presentation_cycle();
@@ -223,7 +224,7 @@ bool CRoadFighter::cycle(void)
 	if (state!=old_state) state_timmer=0;
 				 	 else state_timmer++;
 
-	for(i=0;i<SDLK_LAST;i++) old_keyboard[i]=keyboard[i];
+	for(i=0;i<SDL_NUM_SCANCODES;i++) old_keyboard[i]=keyboard[i];
 	
 	return retval;
 } /* CRoadFighter::cycle */ 
@@ -377,6 +378,7 @@ void CRoadFighter::scoreboard_draw(int x,int y,SDL_Surface *screen)
 		sprintf(tmp,"%i",high_score);
 		c.r=c.b=0;
 		c.g=255;
+		c.a=SDL_ALPHA_OPAQUE;
 		sfc=TTF_RenderText_Blended(font1,tmp,c);
 		r.x=x+106-sfc->w;
 		r.y=25;

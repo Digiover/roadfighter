@@ -9,11 +9,7 @@
 EXE = roadfighter
 SRCDIR = src
 OBJS = \
-	$(SRCDIR)/sge/sge_blib.o		$(SRCDIR)/sge/sge_bm_text.o		\
-	$(SRCDIR)/sge/sge_collision.o		$(SRCDIR)/sge/sge_misc.o		\
-	$(SRCDIR)/sge/sge_primitives.o		$(SRCDIR)/sge/sge_rotation.o		\
-	$(SRCDIR)/sge/sge_shape.o		$(SRCDIR)/sge/sge_surface.o		\
-	$(SRCDIR)/sge/sge_textpp.o		$(SRCDIR)/sge/sge_tt_text.o		\
+	$(SRCDIR)/sge/sge_collision.o		$(SRCDIR)/sge/sge_rotation.o		\
 	$(SRCDIR)/CCarObject.o			$(SRCDIR)/CEnemyCarObject.o		\
 	$(SRCDIR)/CEnemyFastCarObject.o		$(SRCDIR)/CEnemyNormalCarObject.o	\
 	$(SRCDIR)/CEnemyRacerCarObject.o	$(SRCDIR)/CEnemySlidderCarObject.o	\
@@ -32,9 +28,11 @@ OBJS = \
 	$(SRCDIR)/sound.o								\
 	$(SRCDIR)/main.o
 
+SDLPKGS = sdl2 SDL2_image SDL2_mixer SDL2_ttf
+
 CXX = g++
-CXXFLAGS += -std=gnu++14 -g3 -O3 -fPIE -D_FORTIFY_SOURCE=2 `sdl-config --cflags`
-LDFLAGS += -fPIE -pie -lm `sdl-config --libs` -lSDL_image -lSDL_mixer -lSDL_ttf
+CXXFLAGS += -std=gnu++14 -g3 -O3 -fPIE -D_FORTIFY_SOURCE=2 `pkg-config --cflags $(SDLPKGS)`
+LDFLAGS += -fPIE -pie -lm `pkg-config --libs $(SDLPKGS)`
 
 RM = rm -rf
 ECHO = echo

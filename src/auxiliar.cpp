@@ -117,6 +117,26 @@ TTF_Font *open_font(const char *name,int size)
 
 
 
+/* Copies a surface to the pixel format of the screen: */ 
+SDL_Surface *display_format(SDL_Surface *sfc)
+{
+	SDL_Surface *res=SDL_ConvertSurfaceFormat(sfc,SDL_PIXELFORMAT_RGB888,0);
+
+	SDL_SetSurfaceBlendMode(res,SDL_BLENDMODE_NONE);
+	return res;
+} /* display_format */ 
+
+
+/* The same, with an alpha channel: */ 
+SDL_Surface *display_format_alpha(SDL_Surface *sfc)
+{
+	SDL_Surface *res=SDL_ConvertSurfaceFormat(sfc,SDL_PIXELFORMAT_ARGB8888,0);
+
+	SDL_SetSurfaceBlendMode(res,SDL_BLENDMODE_BLEND);
+	return res;
+} /* display_format_alpha */ 
+
+
 SDL_Surface *load_maskedimage(char *imagefile,char *maskfile,char *path)
 {
 	char name[256];
@@ -133,7 +153,7 @@ SDL_Surface *load_maskedimage(char *imagefile,char *maskfile,char *path)
     if (tmp==0 ||
 		mask==0) return mask;
 
-	res=SDL_DisplayFormatAlpha(tmp);
+	res=display_format_alpha(tmp);
 
 	/* Aplicar la máscara: */ 
 	{
@@ -279,7 +299,6 @@ void surface_fader(SDL_Surface *surface,float r_factor,float g_factor,float b_fa
 	int i,x,y,offs;
 	Uint8 rtable[256],gtable[256],btable[256];
 	Uint8 *pixels;
-	SDL_Surface *tmp;
 
 	if (r==0) {
 		r2.x=0;
@@ -300,16 +319,8 @@ void surface_fader(SDL_Surface *surface,float r_factor,float g_factor,float b_fa
 		btable[i]=(Uint8)(i*b_factor);
 	} /* for */ 
 
-	if ((surface->flags&SDL_HWSURFACE)!=0) {
-		/* HARDWARE SURFACE!!!: */ 
-		tmp=SDL_CreateRGBSurface(SDL_SWSURFACE,surface->w,surface->h,32,0,0,0,0);
-		SDL_BlitSurface(surface,0,tmp,0);
-		SDL_LockSurface(tmp);
-		pixels = (Uint8 *)(tmp->pixels);
-	} else {
-		SDL_LockSurface(surface);
-		pixels = (Uint8 *)(surface->pixels);
-	} /* if */ 
+	SDL_LockSurface(surface);
+	pixels = (Uint8 *)(surface->pixels);
 
 	for(y=r->y;y<r->y+r->h && y<surface->h;y++) {
 		for(x=r->x,offs=y*surface->pitch+r->x*4;x<r->x+r->w && x<surface->w;x++,offs+=4) {
@@ -319,14 +330,7 @@ void surface_fader(SDL_Surface *surface,float r_factor,float g_factor,float b_fa
 		} /* for */ 
 	} /* for */ 
 
-	if ((surface->flags&SDL_HWSURFACE)!=0) {
-		/* HARDWARE SURFACE!!!: */ 
-		SDL_UnlockSurface(tmp);
-		SDL_BlitSurface(tmp,0,surface,0);
-		SDL_FreeSurface(tmp);
-	} else {
-		SDL_UnlockSurface(surface);
-	} /* if */ 
+	SDL_UnlockSurface(surface);
 
 
 } /* surface_fader */ 
@@ -628,7 +632,7 @@ SDL_Surface *multiline_text_surface2(char *text,int line_dist,TTF_Font *font,SDL
 		i++;
 	} /* while */ 
 
-	tmp=SDL_CreateRGBSurface(SDL_SWSURFACE,sizex,sizey,32,0,0,0,0);
+	tmp=SDL_CreateRGBSurface(0,sizex,sizey,32,0,0,0,0);
 
 	y=0;
 	current_line=0;

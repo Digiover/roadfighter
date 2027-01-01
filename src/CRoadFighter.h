@@ -131,7 +131,7 @@ private:
 
 	bool playing_reachedend;
 
-	unsigned char *keyboard,old_keyboard[SDLK_LAST];
+	unsigned char *keyboard,old_keyboard[SDL_NUM_SCANCODES];
 
 	TTF_Font *font1;
 	TTF_Font *font2big,*font2medium,*font2small;

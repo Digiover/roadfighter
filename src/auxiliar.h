@@ -79,6 +79,9 @@ void surface_fader(SDL_Surface *surface,float r_factor,float g_factor,float b_fa
 void surface_shader(SDL_Surface *surface,float factor,int red,int green,int blue,int alpha);
 void surface_bicolor(SDL_Surface *surface,float factor,int r1,int g1,int b1,int a1,int r2,int g2,int b2,int a2);
 
+SDL_Surface *display_format(SDL_Surface *sfc);
+SDL_Surface *display_format_alpha(SDL_Surface *sfc);
+
 SDL_Surface *load_maskedimage(char *image,char *mask,char *path);
 
 void surface_automatic_alpha(SDL_Surface *sfc);

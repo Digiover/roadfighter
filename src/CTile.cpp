@@ -26,7 +26,7 @@
 #include "SDL.h"
 #include "SDL_ttf.h"
 #include "SDL_image.h"
-#include "sge/sge.h"
+#include "sge/sge_rotation.h"
 
 #include "CTile.h"
 #include "math.h"
@@ -56,10 +56,9 @@ CTile::CTile(int x,int y,int dx,int dy,SDL_Surface *o,bool collision)
 	r.w=dx;
 
 	orig=SDL_CreateRGBSurface(0,dx,dy,32,RMASK,GMASK,BMASK,AMASK);
-	SDL_SetAlpha(orig,0,SDL_ALPHA_OPAQUE);
 	SDL_BlitSurface(o,&r,orig,0);
 
-	SDL_SetAlpha(orig,SDL_SRCALPHA,SDL_ALPHA_OPAQUE);
+	SDL_SetSurfaceBlendMode(orig,SDL_BLENDMODE_BLEND);
 	surface_mask_from_bitmap(orig,o,r.x+r.w,r.y);
 	mask_visualization=0;
 
@@ -128,7 +127,7 @@ void CTile::draw_shaded(int x,int y,SDL_Surface *dest,int factor,int red,int gre
 		d.y=0;
 		d.w=r.w;
 		d.h=r.h;
-		tmp=SDL_DisplayFormatAlpha(orig);
+		tmp=display_format_alpha(orig);
 		surface_shader(tmp,float(factor)/100.0F,red,green,blue,alpha);
 		d.x=x;
 		d.y=y;
@@ -150,7 +149,7 @@ void CTile::draw_bicolor(int x,int y,SDL_Surface *dest,int factor,int r1,int g1,
 		d.y=0;
 		d.w=r.w;
 		d.h=r.h;
-		tmp=SDL_DisplayFormatAlpha(orig);
+		tmp=display_format_alpha(orig);
 		surface_bicolor(tmp,float(factor)/100.0F,r1,g1,b1,a1,r2,g2,b2,a2);
 		d.x=x;
 		d.y=y;
@@ -164,7 +163,7 @@ void CTile::draw_bicolor(int x,int y,SDL_Surface *dest,int factor,int r1,int g1,
 
 void CTile::draw_scaled(int x,int y,SDL_Surface *dest,float scale)
 {
-	if (orig!=0) sge_transform(orig,dest,0,scale,scale,0,0,x,y,0);
+	if (orig!=0) sge_transform(orig,dest,0,scale,scale,0,0,x,y);
 
 /*
 	if (orig!=0) {
@@ -191,7 +190,7 @@ void CTile::draw_mask(int x,int y,SDL_Surface *dest)
 		if (mask_visualization==0) {
 			int i,j;
 
-			mask_visualization=SDL_CreateRGBSurface(SDL_HWSURFACE,r.w,r.h,32,0,0,0,0);
+			mask_visualization=SDL_CreateRGBSurface(0,r.w,r.h,32,0,0,0,0);
 			for(i=0;i<r.w;i++) {
 				for(j=0;j<r.h;j++) {
 					Uint32 color;
@@ -272,8 +271,8 @@ TILE_SOURCE::TILE_SOURCE(char *filename)
 	strcpy(fname,filename);
 	tmp_sfc=IMG_Load(fname);
 
-	sfc = SDL_CreateRGBSurface(SDL_HWSURFACE,tmp_sfc->w,tmp_sfc->h,32,0,0,0,AMASK);
-	SDL_SetAlpha(sfc,0,SDL_ALPHA_OPAQUE);
+	sfc = SDL_CreateRGBSurface(0,tmp_sfc->w,tmp_sfc->h,32,0,0,0,0);
+	SDL_SetSurfaceBlendMode(tmp_sfc,SDL_BLENDMODE_NONE);
 	SDL_BlitSurface(tmp_sfc,0,sfc,0);
 	SDL_FreeSurface(tmp_sfc);
 } /* TILE_SOURCE::TILE_SOURCE */ 
@@ -307,8 +306,8 @@ bool TILE_SOURCE::load(FILE *fp)
 	strcpy(fname,tmp);
 	tmp_sfc=IMG_Load(fname);
 
-	sfc = SDL_CreateRGBSurface(SDL_HWSURFACE,tmp_sfc->w,tmp_sfc->h,32,0,0,0,AMASK);
-	SDL_SetAlpha(sfc,0,SDL_ALPHA_OPAQUE);
+	sfc = SDL_CreateRGBSurface(0,tmp_sfc->w,tmp_sfc->h,32,0,0,0,0);
+	SDL_SetSurfaceBlendMode(tmp_sfc,SDL_BLENDMODE_NONE);
 	SDL_BlitSurface(tmp_sfc,0,sfc,0);
 	SDL_FreeSurface(tmp_sfc);
 
