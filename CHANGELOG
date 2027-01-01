@@ -1,3 +1,13 @@
+**version: 1.2.0**
+ * Ported the game from SDL 1.2 to SDL2
+ * Fullscreen now uses the desktop resolution and scales the picture
+ * Alt+Enter no longer restarts the video and sound systems
+ * Key settings are saved in a new format: an older 'RoadFighter.cfg' is
+   replaced by the default keys
+ * The game can be started from any directory on Windows
+ * Fixed a crash on Windows in the menus for the player 1 and player 2 keys
+ * Removed the parts of the SGE library that the game does not use
+
 **version: 1.1.0**
  * Restored SDL 1.2 support, so the source builds again on Linux
  * Added 'build-windows.cmd' to build a 64-bit Windows version
