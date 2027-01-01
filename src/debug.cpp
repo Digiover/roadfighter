@@ -43,13 +43,16 @@ void output_debug_message(const char *fmt, ...)
         return ;
 
     va_start(ap, fmt);
-    vsprintf(text, fmt, ap);
+    vsnprintf(text, sizeof(text), fmt, ap);
     va_end(ap);
 
     if (fp == 0)
 		fp = f1open("roadfighter.dbg", "w", USERDATA);
 
-    fprintf(fp, fmt, text);
+    if (fp == 0)
+        return ;
+
+    fputs(text, fp);
     fflush(fp);
 } /* glprintf */
 
